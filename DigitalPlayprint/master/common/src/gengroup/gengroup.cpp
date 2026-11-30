@@ -347,7 +347,23 @@ int main(int argc,char *argv[])
     // Loop over all the groups.
     for ( i = 0; i < nItems; i++ )
     {
-        ((MleDppGroup *)items[i])->write(out);
+        int groupStatus = ((MleDppGroup *)items[i])->write(out);
+        if (groupStatus != 0)
+        {
+            // A value could not be written: do not leave a chunk file that
+            // has a wrong value in it.
+            fprintf(stderr,"%s : Unable to generate the Actor Group %s\n",
+                    args.commandName,items[i]->getName());
+            out->closeFile();
+            char failedFile[FILENAME_MAX*2];
+            if ( args.outputDir != NULL )
+                sprintf(failedFile, "%s/%s.chk", args.outputDir, items[i]->getName());
+            else
+                sprintf(failedFile, "%s.chk", items[i]->getName());
+            remove(failedFile);
+            delete out;
+            return 1;
+        }
         if (out->closeFile() == 0)
         {
             char groupChunkFile[FILENAME_MAX*2];
@@ -421,7 +437,19 @@ int main(int argc,char *argv[])
     // Loop over all the groups.
     for ( i = 0; i < nItems; i++ )
     {
-        ((MleDppSet *)items[i])->write(out);
+        if (((MleDppSet *)items[i])->write(out) != 0)
+        {
+            fprintf(stderr,"%s : Unable to generate the Set %s\n",
+                    args.commandName,items[i]->getName());
+            char failedFile[FILENAME_MAX*2];
+            if ( args.outputDir != NULL )
+                sprintf(failedFile, "%s/%s.chk", args.outputDir, items[i]->getName());
+            else
+                sprintf(failedFile, "%s.chk", items[i]->getName());
+            remove(failedFile);
+            delete out;
+            return 1;
+        }
     }
 
     // Clean-up and return.

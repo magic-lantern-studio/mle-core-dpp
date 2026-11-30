@@ -34,6 +34,7 @@
 
 
 #include <string.h>
+#include <unistd.h>
 #include <string>
 #include <vector>
 
@@ -824,12 +825,11 @@ TEST_F(MediaRefOutputTest, AMediaRefThatIsNotInTheWorkprintIsAnError) {
     ASSERT_TRUE(writeFile(scratchFile("m.dwp"), text));
     ToolResult g = runTool("gengroup", { "-b", "none", scratchFile("m.dwp"), "a.h", "g.h" }, scratch());
     EXPECT_EQ(g.signal, 0) << g.output;
-    // KNOWN: MleDppProperty::writeContents ignores the result of the datatype's
-    // write(), so gengroup writes a CopyMediaRef with no index (media 0) and
-    // exits with 0 (see the test plan).
-    if (g.status == 0)
-        GTEST_SKIP() << "gengroup writes a MediaRef that does not exist as media 0";
-    EXPECT_NE(g.status, 0) << g.output;
+    EXPECT_EQ(g.status, 1) << g.output;
+    EXPECT_NE(g.output.find("nothere"), std::string::npos)
+        << "the error names the MediaRef: " << g.output;
+    EXPECT_NE(access(scratchFile("G1.chk").c_str(), F_OK), 0)
+        << "no chunk file is left with a wrong reference";
 }
 
 class SceneRoundTripTest : public ScratchFixture {};

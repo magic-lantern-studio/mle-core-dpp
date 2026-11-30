@@ -86,6 +86,7 @@ MleDppSet::write(MleDppActorGroupOutput *out)
 {
     char setChunkFile[FILENAME_MAX];
     MleDwpItem *child;
+    int status = 0;	// Set if a property could not be written.
 
     /*
      * Open set chunk file.
@@ -108,7 +109,8 @@ MleDppSet::write(MleDppActorGroupOutput *out)
 		{
 			MleDppProperty *dppItem = (MleDppProperty *)child;
 			MleDppItem *item = dppItem;
-			item->write(out);
+			if (item->write(out))
+				status = 1;
 		}
 
 	    //((MleDppItem *)child)->write(out);
@@ -120,7 +122,7 @@ MleDppSet::write(MleDppActorGroupOutput *out)
      */
     out->closeSetChunkFile();
 
-    return 0;
+    return status;
 }
 
 void *

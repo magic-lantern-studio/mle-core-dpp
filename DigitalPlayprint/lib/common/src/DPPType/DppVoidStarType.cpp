@@ -69,7 +69,14 @@ MleDppVoidStar::write(MleDppActorGroupOutput *out,MleDwpDataUnion *data) const
 	MleDwpMediaRef **mediaPtr = (MleDwpMediaRef**) bsearch((char *) data->m_u.v,
 		out->m_references, out->m_numReferences,
 		sizeof(out->m_references[0]), FindMediaRefs);
-	return mediaPtr != NULL ? out->writeIndex(mediaPtr - out->m_references) : 1;
+	if (mediaPtr == NULL)
+	{
+		fprintf(stderr, "error: the MediaRef \"%s\" of the property %s is not in the Digital Workprint\n",
+			(const char *) data->m_u.v,
+			out->m_currentProperty != NULL ? out->m_currentProperty : "");
+		return 1;
+	}
+	return out->writeIndex(mediaPtr - out->m_references);
 }
 
 void *

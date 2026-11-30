@@ -121,6 +121,7 @@ int
 MleDppGroup::write(MleDppActorGroupOutput *out)
 {
     int i;	// Loop variables.
+    int status = 0;	// Set if an actor could not be written.
 
     // Open output file.
     char groupChunkFile[FILENAME_MAX];
@@ -184,7 +185,8 @@ MleDppGroup::write(MleDppActorGroupOutput *out)
 	{
 	    // The actor\'s part of the group chunk file
 	    //((MleDppItem *)(actor[i]))->write(out);
-		actor[i]->write(out);
+		if (actor[i]->write(out))
+			status = 1;
 
 	    // The actor\'s part of the actorid.h file.
 	    if (out->m_actorid)
@@ -299,7 +301,7 @@ MleDppGroup::write(MleDppActorGroupOutput *out)
 		out->writeIndex(childIndex);
     }
 
-    return 0;
+    return status;
 }
 
 

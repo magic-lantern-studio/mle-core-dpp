@@ -175,8 +175,9 @@ MleDppProperty::writeContents(MleDppActorGroupOutput *out)
         datatype = (MleDppDatatype *)type;
 	}
 
+	// A value that could not be written is an error.
 	if (datatype != NULL)
-		datatype->write(out,&m_data);
+		return datatype->write(out,&m_data);
 
 	return 0;
 }

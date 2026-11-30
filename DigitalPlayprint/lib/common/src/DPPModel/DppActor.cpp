@@ -210,6 +210,7 @@ MleDppActor::write(MleDppActorGroupOutput *out)
 	}
 
 	// Now loop through the dictionary and write subitems.
+	int status = 0;
 	MleDwpDictIter subItemIter(subItem);
 	while ( subItemIter.getKey() )
 	{
@@ -230,13 +231,13 @@ MleDppActor::write(MleDppActorGroupOutput *out)
 		//MleDppItem *item = dynamic_cast<MleDppItem *>((dwpItem);
 
 		// Write out the item.
-		if (item != NULL)
-			item->write(out);
+		if (item != NULL && item->write(out))
+			status = 1;
 
 		subItemIter.next();
 	}
 
-	return 0;
+	return status;
 }
 
 void *

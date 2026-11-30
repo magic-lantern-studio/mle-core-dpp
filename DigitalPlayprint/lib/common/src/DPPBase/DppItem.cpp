@@ -70,32 +70,38 @@ int MleDppItem::write(MleDppActorGroupOutput *out)
 {
 	MLE_ASSERT(out);
 
-	writeContents(out);
+	// Write everything that can be written, so that every error is reported,
+	// and say if anything could not be written.
+	int status = writeContents(out) ? 1 : 0;
 
 	/* Write any children. */
 	MleDwpItem *child = m_dwpItem->getFirstChild();
 	while ( child )
 	{
-		((MleDppItem *)child)->write(out);
+		if (((MleDppItem *)child)->write(out))
+			status = 1;
 		child = child->getNext();
 	}
-	return 0;
+	return status;
 }
 
 int MleDppItem::write(MleDppSceneOutput *out)
 {
 	MLE_ASSERT(out);
 
-	writeContents(out);
+	// Write everything that can be written, so that every error is reported,
+	// and say if anything could not be written.
+	int status = writeContents(out) ? 1 : 0;
 
 	/* Write any children. */
 	MleDwpItem *child = m_dwpItem->getFirstChild();
 	while ( child )
 	{
-		((MleDppItem *)child)->write(out);
+		if (((MleDppItem *)child)->write(out))
+			status = 1;
 		child = child->getNext();
 	}
-	return 0;
+	return status;
 }
 
 void *
