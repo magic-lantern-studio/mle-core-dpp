@@ -1,0 +1,30 @@
+#DWP 1.0 ascii
+( ActorDef AllTypesActor
+    ( HeaderFile mle/alltypes.h )
+    ( PropertyDef anInt int )
+    ( PropertyDef aFloat float )
+    ( PropertyDef aScalar MlScalar )
+    ( PropertyDef aVector2 MlVector2 )
+    ( PropertyDef aVector3 MlVector3 )
+    ( PropertyDef aVector4 MlVector4 )
+    ( PropertyDef aRotation MlRotation )
+    ( PropertyDef aString string )
+    ( PropertyDef someInts IntArray )
+)
+( Scene AllScene MleScene
+    ( HeaderFile mle/MleScene.h )
+    ( Group allGroup MleGroup
+        ( HeaderFile mle/MleGroup.h )
+        ( Actor allActor AllTypesActor
+            ( Property anInt int -2 )
+            ( Property aFloat float 1.5 )
+            ( Property aScalar MlScalar -0.25 )
+            ( Property aVector2 MlVector2 1 2 )
+            ( Property aVector3 MlVector3 1 2 3 )
+            ( Property aVector4 MlVector4 1 2 3 4 )
+            ( Property aRotation MlRotation 0 0 1 0.5 )
+            ( Property aString string "hello" )
+            ( Property someInts IntArray [ 1 , 2 , 300 ] )
+        )
+    )
+)

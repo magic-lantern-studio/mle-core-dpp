@@ -1,0 +1,692 @@
+// COPYRIGHT_BEGIN
+//
+// The MIT License (MIT)
+//
+// Copyright (c) 2025 Wizzer Works
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+//
+//  For information concerning this source file, contact Mark S. Millard,
+//  of Wizzer Works at msm@wizzerworks.com.
+//
+//  More information concerning Wizzer Works may be found at
+//
+//      http://www.wizzerworks.com
+//
+// COPYRIGHT_END
+
+
+
+#include <string.h>
+#include <string>
+#include <vector>
+
+#include "libdpptest.h"
+
+#include <mle/agopcode.h>
+#include <mle/Dpp.h>
+#include <mle/DppActorGroupOutput.h>
+#include <mle/DppFloat.h>
+#include <mle/DppFloat3.h>
+#include <mle/DppFloat4.h>
+#include <mle/DppInt.h>
+#include <mle/DppIntArray.h>
+#include <mle/DppFloatArray.h>
+#include <mle/DppScalarArray.h>
+#include <mle/DppVector3Array.h>
+#include <mle/mlArray.h>
+#include <mle/mlMalloc.h>
+#include <mle/DppEnum.h>
+#include <mle/DppMatrix34.h>
+#include <mle/DppRotation.h>
+#include <mle/DppScalar.h>
+#include <mle/DppString.h>
+#include <mle/DppTransform.h>
+#include <mle/DppVector2.h>
+#include <mle/DppVector3.h>
+#include <mle/DppVector4.h>
+#include <mle/DwpDataUnion.h>
+#include <mle/DwpInput.h>
+#include <mle/DppSceneOutput.h>
+#include <mle/DwpItem.h>
+
+using namespace dpptest;
+
+typedef std::vector<uint8_t> Bytes;
+
+namespace {
+
+// The bytes of an integer in either byte order.
+Bytes intBytes(uint32_t v, bool big) {
+    Bytes b(4);
+    for (int i = 0; i < 4; i++)
+        b[big ? 3 - i : i] = (uint8_t)(v >> (8 * i));
+    return b;
+}
+
+// An index as the playprint has it: groups of seven bits, the highest group
+// first. Zero has no bytes at all.
+Bytes indexBytes(unsigned long v) {
+    Bytes b;
+    for (int shift = 28; shift >= 0; shift -= 7)
+        if (v >= (1UL << shift) || ! b.empty())
+            b.push_back((uint8_t)((v >> shift) & 0x7f));
+    return b;
+}
+
+void append(Bytes &to, const Bytes &from) { to.insert(to.end(), from.begin(), from.end()); }
+
+} // anonymous namespace
+
+// Writes through a MleDppActorGroupOutput into a chunk file of a scratch
+// directory. The property is "position" of the Actor Mle2dImgActor of the
+// workprint DppImageTest, so the offset of the property is known.
+class GroupOutputTest : public ScratchFixture {
+  protected:
+    void SetUp() override {
+        ScratchFixture::SetUp();
+        ASSERT_TRUE(initDPPTest());
+        m_in = new MleDwpInput;
+        ASSERT_EQ(m_in->openFile(workprintPath("dppImageTest/DppImageTest.dwp").c_str()), 0);
+        m_root = MleDwpItem::readAll(m_in);
+        ASSERT_EQ(m_in->getErrorCount(), 0);
+    }
+
+    void TearDown() override {
+        delete m_out;
+        MleDppActorGroupOutput::setOutputDirectory(NULL);
+        ScratchFixture::TearDown();
+    }
+
+    // Make the output, in the byte order and with fixed point or not.
+    void makeOutput(bool big, bool fixed) {
+        m_big = big;
+        MleDppActorGroupOutput::setOutputDirectory(scratch().c_str());
+        m_out = new MleDppActorGroupOutput(m_root, fixed, ! big, 0, NULL);
+        char tags[] = "rehearsal", actor[] = "a.h", group[] = "g.h";
+        ASSERT_TRUE(m_out->init(tags, actor, group));
+        m_out->setScalarFormat(fixed ? ML_SCALAR_FIXED_16_16 : ML_SCALAR_FLOAT);
+        ASSERT_EQ(m_out->openFile("t.chk"), 0);
+        m_out->m_currentActorClass = "Mle2dImgActor";
+        m_out->m_currentProperty = "position";
+    }
+
+    // Close the file and return what is in it after the header.
+    Bytes finish() {
+        EXPECT_EQ(m_out->closeFile(), 0);
+        Bytes all;
+        EXPECT_TRUE(readFile(scratchFile("t.chk"), all));
+        EXPECT_GE(all.size(), (size_t)MLE_DPP_CHUNKFILE_HEADER_SIZE + 1);
+        return Bytes(all.begin() + MLE_DPP_CHUNKFILE_HEADER_SIZE, all.end());
+    }
+
+    // What writeOffsetLength writes for the property, the first time.
+    Bytes prefix(int length) {
+        Bytes b;
+        b.push_back(setPropertyOffsetOpcode);
+        append(b, indexBytes(m_out->m_table->actorPropRuntimeName("Mle2dImgActor", "position")));
+        b.push_back(setPropertyLengthOpcode);
+        append(b, indexBytes(length));
+        b.push_back(copyPropertyOpcode);
+        return b;
+    }
+
+    Bytes ending() { return Bytes(1, endActorGroupOpcode); }
+
+    MleDwpInput *m_in = NULL;
+    MleDwpItem *m_root = NULL;
+    MleDppActorGroupOutput *m_out = NULL;
+    bool m_big = true;
+};
+
+/*** The low level writers ***/
+
+TEST_F(GroupOutputTest, IndexesUseSevenBitGroupsHighestFirst) {
+    struct { long value; Bytes bytes; } rows[] = {
+        { 1, { 0x01 } }, { 127, { 0x7f } }, { 128, { 0x01, 0x00 } },
+        { 129, { 0x01, 0x01 } }, { 16383, { 0x7f, 0x7f } },
+        { 16384, { 0x01, 0x00, 0x00 } }, { 2097151, { 0x7f, 0x7f, 0x7f } },
+        { 2097152, { 0x01, 0x00, 0x00, 0x00 } },
+    };
+    for (auto &row : rows) {
+        makeOutput(true, false);
+        ASSERT_EQ(m_out->writeIndex(row.value), 0);
+        Bytes body = finish();
+        Bytes expected = row.bytes;
+        append(expected, ending());
+        EXPECT_EQ(body, expected) << "index " << row.value;
+        delete m_out;
+        m_out = NULL;
+    }
+}
+
+TEST_F(GroupOutputTest, ZeroIndexWritesNoBytes) {
+    // The reader treats a missing index as zero.
+    makeOutput(true, false);
+    ASSERT_EQ(m_out->writeIndex(0), 0);
+    EXPECT_EQ(finish(), ending());
+}
+
+TEST_F(GroupOutputTest, IntsAreWrittenInTheByteOrderOfTheOutput) {
+    int values[] = { 0, 1, -1, 0x12345678, (int)0x80000000, 0x7fffffff };
+    for (bool big : { true, false }) {
+        for (int v : values) {
+            makeOutput(big, false);
+            ASSERT_EQ(m_out->writeInt(v), 0);
+            Bytes expected = intBytes((uint32_t)v, big);
+            append(expected, ending());
+            EXPECT_EQ(finish(), expected) << (big ? "big " : "little ") << v;
+            delete m_out;
+            m_out = NULL;
+        }
+    }
+}
+
+TEST_F(GroupOutputTest, FloatsAndScalarsAreTheBitsOfAFloatOrFixedPoint) {
+    struct { float f; uint32_t floatBits; uint32_t fixed; } rows[] = {
+        { 0.0f, 0x00000000, 0x00000000 }, { 1.0f, 0x3f800000, 0x00010000 },
+        { -1.0f, 0xbf800000, 0xffff0000 }, { 1.5f, 0x3fc00000, 0x00018000 },
+        { -1.5f, 0xbfc00000, 0xfffe8000 }, { 0.25f, 0x3e800000, 0x00004000 },
+        { 32767.0f, 0x46fffe00, 0x7fff0000 }, { -32768.0f, 0xc7000000, 0x80000000 },
+    };
+    for (bool big : { true, false }) {
+        for (auto &row : rows) {
+            makeOutput(big, false);
+            ASSERT_EQ(m_out->writeFloat(row.f), 0);
+            ASSERT_EQ(m_out->writeScalar(row.f), 0);
+            Bytes expected = intBytes(row.floatBits, big);
+            append(expected, intBytes(row.floatBits, big));
+            append(expected, ending());
+            EXPECT_EQ(finish(), expected) << "float " << row.f;
+            delete m_out;
+            m_out = NULL;
+
+            makeOutput(big, true);
+            ASSERT_EQ(m_out->writeFloat(row.f), 0);
+            ASSERT_EQ(m_out->writeScalar(row.f), 0);
+            expected = intBytes(row.floatBits, big);
+            append(expected, intBytes(row.fixed, big));
+            append(expected, ending());
+            EXPECT_EQ(finish(), expected) << "fixed " << row.f;
+            delete m_out;
+            m_out = NULL;
+        }
+    }
+}
+
+TEST_F(GroupOutputTest, TheOffsetAndLengthAreWrittenOnlyWhenTheyChange) {
+    makeOutput(true, false);
+    m_out->writeOffsetLength(4);
+    m_out->writeInt(1);
+    m_out->writeOffsetLength(4);
+    m_out->writeInt(2);
+    Bytes expected = prefix(4);
+    append(expected, intBytes(1, true));
+    expected.push_back(copyPropertyOpcode);
+    append(expected, intBytes(2, true));
+    append(expected, ending());
+    EXPECT_EQ(finish(), expected);
+}
+
+TEST_F(GroupOutputTest, ALengthOfZeroCopiesAMediaRef) {
+    makeOutput(true, false);
+    m_out->writeOffsetLength(0);
+    Bytes expected;
+    expected.push_back(setPropertyOffsetOpcode);
+    append(expected, indexBytes(m_out->m_table->actorPropRuntimeName("Mle2dImgActor", "position")));
+    expected.push_back(copyMediaRefOpcode);
+    append(expected, ending());
+    EXPECT_EQ(finish(), expected);
+}
+
+TEST_F(GroupOutputTest, TheFileStartsWithTheMarkerAndTheOffsetOfTheNames) {
+    for (bool big : { true, false }) {
+        makeOutput(big, false);
+        m_out->writeInt(7);
+        ASSERT_EQ(m_out->closeFile(), 0);
+        Bytes all;
+        ASSERT_TRUE(readFile(scratchFile("t.chk"), all));
+        EXPECT_EQ(std::string(all.begin(), all.begin() + 4), big ? "MLBE" : "MLLE");
+        // The names follow the data: the int and the end opcode.
+        Bytes size(all.begin() + 4, all.begin() + 8);
+        EXPECT_EQ(size, intBytes((uint32_t)all.size(), big));
+        delete m_out;
+        m_out = NULL;
+    }
+}
+
+/*** Datatypes ***/
+
+// One row for each datatype that writes a fixed number of floats or ints.
+// "floats" are the values of the data; the datatype writes them as floats, or
+// as 16.16 fixed point if the datatype follows the scalar format.
+struct DatatypeRow {
+    const char *name;
+    int count;            // number of floats
+    bool followsFormat;   // fixed point when the output is fixed
+};
+
+namespace {
+
+template <class T> void writeData(MleDppActorGroupOutput *out, void *data) {
+    T type;
+    MleDwpDataUnion u;
+    u.m_u.v = data;
+    EXPECT_EQ(type.write(out, &u), 0);
+}
+
+typedef void (*WriteFn)(MleDppActorGroupOutput *, void *);
+
+struct VectorType {
+    const char *name;
+    WriteFn write;
+    int count;
+    bool followsFormat;
+};
+
+const VectorType kVectorTypes[] = {
+    { "MlVector2",   writeData<MleDppVector2>,   2,  true  },
+    { "MlVector3",   writeData<MleDppVector3>,   3,  true  },
+    { "MlVector4",   writeData<MleDppVector4>,   4,  true  },
+    { "MlRotation",  writeData<MleDppRotation>,  4,  true  },
+    { "MlTransform", writeData<MleDppTransform>, 12, true  },
+    { "MlFloat3",    writeData<MleDppFloat3>,    3,  false },
+    { "MlFloat4",    writeData<MleDppFloat4>,    4,  false },
+    { "MlMatrix34",  writeData<MleDppMatrix34>,  12, false },
+};
+
+} // anonymous namespace
+
+TEST_F(GroupOutputTest, VectorTypesWriteTheirFloatsInEachFormatAndByteOrder) {
+    const float values[12] = { 0.0f, 1.5f, -1.5f, 100.25f, -0.125f, 3.0f,
+                               -7.0f, 0.5f, 2.0f, -2.0f, 1000.0f, -1000.0f };
+    for (const VectorType &t : kVectorTypes) {
+        for (bool big : { true, false }) {
+            for (bool fixed : { false, true }) {
+                makeOutput(big, fixed);
+                float data[12];
+                memcpy(data, values, sizeof data);
+                t.write(m_out, data);
+
+                Bytes expected = prefix(t.count * 4);
+                for (int i = 0; i < t.count; i++) {
+                    uint32_t bits;
+                    if (fixed && t.followsFormat)
+                        bits = (uint32_t)(int32_t)(values[i] * 65536.0f);
+                    else
+                        memcpy(&bits, &values[i], 4);
+                    append(expected, intBytes(bits, big));
+                }
+                append(expected, ending());
+                EXPECT_EQ(finish(), expected) << t.name << (big ? " big" : " little")
+                                              << (fixed ? " fixed" : " float");
+                delete m_out;
+                m_out = NULL;
+            }
+        }
+    }
+}
+
+TEST_F(GroupOutputTest, IntFloatScalarAndEnumWriteFourBytes) {
+    for (bool big : { true, false }) {
+        // int and enum: the int.
+        for (int v : { 0, 1, -1, 2147483647, (int)0x80000000 }) {
+            makeOutput(big, false);
+            MleDppInt intType;
+            MleDppEnum enumType;
+            MleDwpDataUnion u;
+            u.m_u.i = v;
+            EXPECT_EQ(intType.write(m_out, &u), 0);
+            EXPECT_EQ(enumType.write(m_out, &u), 0);
+            Bytes expected = prefix(4);
+            append(expected, intBytes((uint32_t)v, big));
+            expected.push_back(copyPropertyOpcode);
+            append(expected, intBytes((uint32_t)v, big));
+            append(expected, ending());
+            EXPECT_EQ(finish(), expected) << v;
+            delete m_out;
+            m_out = NULL;
+        }
+        // float: the bits of the float; scalar: follows the scalar format.
+        for (bool fixed : { false, true }) {
+            for (float f : { 0.0f, 1.5f, -1.5f, 1.0e-3f, 12345.678f }) {
+                makeOutput(big, fixed);
+                MleDppFloat floatType;
+                MleDppScalar scalarType;
+                MleDwpDataUnion u;
+                u.m_u.f = f;
+                EXPECT_EQ(floatType.write(m_out, &u), 0);
+                EXPECT_EQ(scalarType.write(m_out, &u), 0);
+                uint32_t bits;
+                memcpy(&bits, &f, 4);
+                Bytes expected = prefix(4);
+                append(expected, intBytes(bits, big));
+                expected.push_back(copyPropertyOpcode);
+                append(expected, intBytes(fixed ? (uint32_t)(int32_t)(f * 65536.0f) : bits, big));
+                append(expected, ending());
+                EXPECT_EQ(finish(), expected) << f << (fixed ? " fixed" : " float");
+                delete m_out;
+                m_out = NULL;
+            }
+        }
+    }
+}
+
+TEST_F(GroupOutputTest, StringsAreWrittenWithTheirLength) {
+    for (const char *s : { "a", "hello", "with spaces and 1234" }) {
+        makeOutput(true, false);
+        MleDppString type;
+        MleDwpDataUnion u;
+        u.m_u.v = (void *)s;
+        EXPECT_EQ(type.write(m_out, &u), 0);
+        Bytes expected;
+        expected.push_back(setPropertyOffsetOpcode);
+        append(expected, indexBytes(m_out->m_table->actorPropRuntimeName("Mle2dImgActor", "position")));
+        expected.push_back(copyDynamicPropertyOpcode);
+        append(expected, intBytes((uint32_t)strlen(s), true));
+        expected.insert(expected.end(), s, s + strlen(s));
+        append(expected, ending());
+        EXPECT_EQ(finish(), expected) << s;
+        delete m_out;
+        m_out = NULL;
+    }
+}
+
+TEST_F(GroupOutputTest, ANullStringIsWrittenWithALengthOfZero) {
+    makeOutput(true, false);
+    MleDppString type;
+    MleDwpDataUnion u;
+    u.m_u.v = NULL;
+    EXPECT_EQ(type.write(m_out, &u), 0);
+    Bytes body = finish();
+    ASSERT_GE(body.size(), 6u);
+    EXPECT_EQ(body[body.size() - 6], copyDynamicPropertyOpcode);
+    EXPECT_EQ(Bytes(body.end() - 5, body.end() - 1), intBytes(0, true));
+}
+
+/*** Arrays ***/
+
+namespace {
+
+// An array as the workprint reader builds it: the elements are in a block of
+// bytes, and the array owns the block.
+MleArray<char> *makeArray(int count, int elementSize, const void *elements) {
+    char *block = (char *)mlMalloc(count > 0 ? count * elementSize : 1);
+    if (count > 0)
+        memcpy(block, elements, count * elementSize);
+    return count > 0 ? new MleArray<char>(count, block) : new MleArray<char>();
+}
+
+} // anonymous namespace
+
+TEST_F(GroupOutputTest, ArraysWriteTheCountAndTheElements) {
+    // 2000 is more than the 7 bit and 14 bit boundaries of the counts.
+    for (int count : { 0, 1, 2, 127, 128, 2000 }) {
+        for (bool big : { true, false }) {
+            for (bool fixed : { false, true }) {
+                std::vector<int> ints(count);
+                std::vector<float> floats(count), vectors(count * 3);
+                for (int i = 0; i < count; i++) {
+                    ints[i] = i * 37 - 1000;
+                    floats[i] = i * 0.5f - 100.0f;
+                }
+                for (int i = 0; i < count * 3; i++)
+                    vectors[i] = i * 0.25f - 50.0f;
+
+                struct Kind {
+                    const char *name;
+                    int elementSize;
+                    int perElement;           // 4 byte values for each element
+                    bool followsFormat;       // fixed point when the output is fixed
+                    const void *elements;
+                } kinds[] = {
+                    { "int",     4,  1, false, ints.data() },
+                    { "float",   4,  1, false, floats.data() },
+                    { "scalar",  4,  1, true,  floats.data() },
+                    { "vector3", 12, 3, true,  vectors.data() },
+                };
+                for (const Kind &k : kinds) {
+                    makeOutput(big, fixed);
+                    MleArray<char> *array = makeArray(count, k.elementSize, k.elements);
+                    MleDwpDataUnion u;
+                    u.m_u.v = array;
+                    int status = 1;
+                    if (! strcmp(k.name, "int"))
+                        { MleDppIntArray t; status = t.write(m_out, &u); }
+                    else if (! strcmp(k.name, "float"))
+                        { MleDppFloatArray t; status = t.write(m_out, &u); }
+                    else if (! strcmp(k.name, "scalar"))
+                        { MleDppScalarArray t; status = t.write(m_out, &u); }
+                    else
+                        { MleDppVector3Array t; status = t.write(m_out, &u); }
+                    EXPECT_EQ(status, 0);
+                    delete array;
+
+                    Bytes expected;
+                    expected.push_back(setPropertyOffsetOpcode);
+                    append(expected, indexBytes(m_out->m_table->actorPropRuntimeName(
+                        "Mle2dImgActor", "position")));
+                    expected.push_back(setPropertyLengthOpcode);
+                    append(expected, indexBytes(k.elementSize));
+                    expected.push_back(copyArrayPropertyOpcode);
+                    append(expected, intBytes((uint32_t)count, big));
+                    for (int i = 0; i < count * k.perElement; i++) {
+                        uint32_t bits;
+                        if (! strcmp(k.name, "int"))
+                            bits = (uint32_t)ints[i];
+                        else if (fixed && k.followsFormat)
+                            bits = (uint32_t)(int32_t)(((const float *)k.elements)[i] * 65536.0f);
+                        else
+                            memcpy(&bits, &((const float *)k.elements)[i], 4);
+                        append(expected, intBytes(bits, big));
+                    }
+                    append(expected, ending());
+                    EXPECT_EQ(finish(), expected)
+                        << k.name << " x" << count << (big ? " big" : " little")
+                        << (fixed ? " fixed" : " float");
+                    delete m_out;
+                    m_out = NULL;
+                }
+            }
+        }
+    }
+}
+
+/*** Scenes ***/
+
+// The same low level writers for a Scene chunk file.
+class SceneOutputTest : public ScratchFixture {
+  protected:
+    void SetUp() override {
+        ScratchFixture::SetUp();
+        ASSERT_TRUE(initDPPTest());
+        m_in = new MleDwpInput;
+        ASSERT_EQ(m_in->openFile(workprintPath("dppImageTest/DppImageTest.dwp").c_str()), 0);
+        m_root = MleDwpItem::readAll(m_in);
+        ASSERT_EQ(m_in->getErrorCount(), 0);
+    }
+
+    void TearDown() override {
+        delete m_out;
+        MleDppSceneOutput::setOutputDirectory(NULL);
+        ScratchFixture::TearDown();
+    }
+
+    void makeOutput(bool big, bool fixed) {
+        MleDppSceneOutput::setOutputDirectory(scratch().c_str());
+        m_out = new MleDppSceneOutput(m_root, fixed, ! big, 0, NULL);
+        char tags[] = "rehearsal", scene[] = "s.h";
+        ASSERT_TRUE(m_out->init(tags, scene));
+        ASSERT_EQ(m_out->openFile("s.chk"), 0);
+    }
+
+    // Close the file; return everything in it, and check the header.
+    Bytes finish(bool big) {
+        EXPECT_EQ(m_out->closeFile(), 0);
+        Bytes all;
+        EXPECT_TRUE(readFile(scratchFile("s.chk"), all));
+        EXPECT_GE(all.size(), (size_t)MLE_DPP_CHUNKFILE_HEADER_SIZE);
+        if (all.size() < (size_t)MLE_DPP_CHUNKFILE_HEADER_SIZE)
+            return Bytes();
+        EXPECT_EQ(std::string(all.begin(), all.begin() + 4), big ? "MLBE" : "MLLE");
+        // With no names the offset of the names is the size of the file.
+        EXPECT_EQ(Bytes(all.begin() + 4, all.begin() + 8), intBytes((uint32_t)all.size(), big));
+        return Bytes(all.begin() + MLE_DPP_CHUNKFILE_HEADER_SIZE, all.end());
+    }
+
+    MleDwpInput *m_in = NULL;
+    MleDwpItem *m_root = NULL;
+    MleDppSceneOutput *m_out = NULL;
+};
+
+TEST_F(SceneOutputTest, IndexesIntsAndOpcodesAreWrittenLikeTheGroupOutput) {
+    for (bool big : { true, false }) {
+        makeOutput(big, false);
+        Bytes expected;
+        for (long index : { 1L, 127L, 128L, 16384L }) {
+            ASSERT_EQ(m_out->writeIndex(index), 0);
+            append(expected, indexBytes(index));
+        }
+        ASSERT_EQ(m_out->writeIndex(0), 0);       // no bytes
+        for (int v : { 0, -1, 0x12345678 }) {
+            ASSERT_EQ(m_out->writeInt(v), 0);
+            append(expected, intBytes((uint32_t)v, big));
+        }
+        ASSERT_EQ(m_out->writeChar((char)0x8a), 0);
+        expected.push_back(0x8a);
+        EXPECT_EQ(finish(big), expected) << (big ? "big" : "little");
+        delete m_out;
+        m_out = NULL;
+    }
+}
+
+TEST_F(SceneOutputTest, FloatsAndScalarsFollowTheFixedPointFlag) {
+    struct { float f; uint32_t floatBits; uint32_t fixed; } rows[] = {
+        { 0.0f, 0x00000000, 0x00000000 }, { 1.5f, 0x3fc00000, 0x00018000 },
+        { -1.5f, 0xbfc00000, 0xfffe8000 }, { 32767.0f, 0x46fffe00, 0x7fff0000 },
+        { -32768.0f, 0xc7000000, 0x80000000 },
+    };
+    for (bool big : { true, false }) {
+        for (bool fixed : { false, true }) {
+            for (auto &row : rows) {
+                makeOutput(big, fixed);
+                ASSERT_EQ(m_out->writeFloat(row.f), 0);
+                ASSERT_EQ(m_out->writeScalar(row.f), 0);
+                Bytes expected = intBytes(row.floatBits, big);
+                append(expected, intBytes(fixed ? row.fixed : row.floatBits, big));
+                EXPECT_EQ(finish(big), expected) << row.f << (fixed ? " fixed" : " float");
+                delete m_out;
+                m_out = NULL;
+            }
+        }
+    }
+}
+
+/*** Datatypes of the tools, and the readers ***/
+
+// gengroup reads a workprint that has each datatype, and writes a chunk file.
+class DatatypesOfTheToolsTest : public ScratchFixture {};
+
+TEST_F(DatatypesOfTheToolsTest, GengroupReadsEveryDatatype) {
+    ASSERT_FALSE(toolPath("gengroup").empty());
+    struct { const char *type; const char *value; } rows[] = {
+        { "int", "7" }, { "float", "1.5" }, { "MlScalar", "1.5" },
+        { "MlVector2", "1 2" }, { "MlVector3", "1 2 3" }, { "MlVector4", "1 2 3 4" },
+        { "MlRotation", "0 0 0 1" },
+        { "MlTransform", "1 0 0 0 1 0 0 0 1 0 0 0" }, { "MlMatrix34", "1 0 0 0 1 0 0 0 1 0 0 0" },
+        { "float3", "1 2 3" }, { "float4", "1 2 3 4" }, { "string", "\"x\"" },
+        { "IntArray", "[ 1 , 2 ]" }, { "FloatArray", "[ 1 , 2 ]" },
+        { "ScalarArray", "[ 1 , 2 ]" }, { "Vector3Array", "[ 1 2 3 , 4 5 6 ]" },
+    };
+    std::string failed;
+    for (auto &row : rows) {
+        std::string dwp = scratchFile(std::string(row.type) + ".dwp");
+        std::string text = std::string("#DWP 1.0 ascii\n") +
+            "( ActorDef A1 ( HeaderFile a.h ) ( PropertyDef p " + row.type + " ) )\n" +
+            "( Scene S1 MleScene ( HeaderFile s.h ) ( Group G1 MleGroup ( HeaderFile g.h )\n" +
+            "  ( Actor a1 A1 ( Property p " + row.type + " " + row.value + " ) ) ) )\n";
+        ASSERT_TRUE(writeFile(dwp, text));
+        ToolResult g = runTool("gengroup", { "-b", "none", dwp, "a.h", "g.h" }, scratch());
+        if (g.status != 0 || g.output.find("MleDsoLoader") != std::string::npos)
+            failed += std::string(" ") + row.type;
+    }
+    EXPECT_EQ(failed, "") << "gengroup cannot read these datatypes";
+}
+
+// The tools write the values of the workprint, and dumpgroup reads them back.
+class GroupRoundTripTest : public ScratchFixture {
+  protected:
+    // Master the workprint and dump the Group, in a byte order.
+    std::string masterAndDump(bool big, bool fixed) {
+        std::vector<std::string> args = { big ? "-b" : "-l" };
+        if (fixed)
+            args.push_back("-f");
+        for (const std::string &a : { std::string("none"), workprintPath("groupOutput/AllTypes.dwp"),
+                                      std::string("a.h"), std::string("g.h") })
+            args.push_back(a);
+        ToolResult g = runTool("gengroup", args, scratch());
+        EXPECT_EQ(g.status, 0) << g.output;
+        ToolResult d = runTool("dumpgroup", { big ? "-b" : "-l", "allGroup.chk" }, scratch());
+        EXPECT_EQ(d.status, 0) << d.output;
+        return d.output;
+    }
+
+    static std::string data(const Bytes &b) {
+        std::string s = "Data";
+        char buf[8];
+        for (uint8_t x : b) {
+            snprintf(buf, sizeof buf, " %02x", x);
+            s += buf;
+        }
+        return s;
+    }
+};
+
+TEST_F(GroupRoundTripTest, TheDumpHasTheValuesOfTheWorkprintInEachByteOrderAndFormat) {
+    ASSERT_FALSE(toolPath("gengroup").empty());
+    ASSERT_FALSE(toolPath("dumpgroup").empty());
+    for (bool big : { true, false }) {
+        for (bool fixed : { false, true }) {
+            std::string dump = masterAndDump(big, fixed);
+            std::string where = std::string(big ? "big" : "little") + (fixed ? " fixed" : " float");
+            auto has = [&](const Bytes &b) {
+                return dump.find(data(b)) != std::string::npos;
+            };
+            auto with = [&](std::initializer_list<uint32_t> ints) {
+                Bytes b;
+                for (uint32_t v : ints)
+                    append(b, intBytes(v, big));
+                return b;
+            };
+            // int -2 and the float 1.5.
+            EXPECT_TRUE(has(with({ 0xfffffffe }))) << where << "\n" << dump;
+            EXPECT_TRUE(has(with({ 0x3fc00000 }))) << where << "\n" << dump;
+            // The scalar -0.25, and the vector with the values 1 and 2.
+            EXPECT_TRUE(has(with({ fixed ? 0xffffc000u : 0xbe800000u }))) << where << "\n" << dump;
+            EXPECT_TRUE(has(with({ fixed ? 0x00010000u : 0x3f800000u,
+                                   fixed ? 0x00020000u : 0x40000000u }))) << where << "\n" << dump;
+            // The string.
+            EXPECT_NE(dump.find("# \"hello\""), std::string::npos) << where;
+            EXPECT_NE(dump.find("length=16"), std::string::npos) << where;
+            // The array: 1, 2 and 300.
+            EXPECT_NE(dump.find("CopyArrayProperty"), std::string::npos) << where;
+            EXPECT_TRUE(has(with({ 1, 2 }))) << where << "\n" << dump;
+        }
+    }
+}

@@ -111,7 +111,8 @@ add_library(dpptest SHARED
   libdpptest/testChunkMarker.cxx
   libdpptest/testGenMakefile.cxx
   libdpptest/testGenPpscript.cxx
-  libdpptest/testTitleAnt.cxx)
+  libdpptest/testTitleAnt.cxx
+  libdpptest/testGroupOutput.cxx)
 target_include_directories(dpptest PRIVATE
   $<TARGET_PROPERTY:GTest::gtest,INTERFACE_INCLUDE_DIRECTORIES>)
 

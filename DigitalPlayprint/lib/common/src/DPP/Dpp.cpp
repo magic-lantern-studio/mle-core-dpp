@@ -89,6 +89,11 @@
 #include "mle/DppString.h"
 #include "mle/DppIntArray.h"
 #include "mle/DppFloatArray.h"
+#include "mle/DppScalarArray.h"
+#include "mle/DppVector3Array.h"
+#include "mle/DppFloat3.h"
+#include "mle/DppFloat4.h"
+#include "mle/DppMatrix34.h"
 #include "mle/DppVoidStarType.h"
 #include "mle/DppEnum.h"
 #include "mle/DwpLimits.h"
@@ -169,6 +174,11 @@ void mleDppInit(void)
 	MleDppTransform::initClass();
 	MleDppIntArray::initClass();
 	MleDppFloatArray::initClass();
+	MleDppScalarArray::initClass();
+	MleDppVector3Array::initClass();
+	MleDppFloat3::initClass();
+	MleDppFloat4::initClass();
+	MleDppMatrix34::initClass();
 	MleDppString::initClass();
 	MleDwpMediaRefType::initClass();
 	MleDppMediaRef::initClass();
