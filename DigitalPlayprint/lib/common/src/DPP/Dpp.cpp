@@ -182,6 +182,7 @@ void mleDppInit(void)
 	MleDppString::initClass();
 	MleDwpMediaRefType::initClass();
 	MleDppMediaRef::initClass();
+	MleDppVoidStar::initClass();
 
 	MleDppEnum::initClass();
 	MleDwpLimits::initClass();

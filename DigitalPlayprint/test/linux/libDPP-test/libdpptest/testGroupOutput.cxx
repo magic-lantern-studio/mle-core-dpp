@@ -610,7 +610,7 @@ TEST_F(DatatypesOfTheToolsTest, GengroupReadsEveryDatatype) {
         { "MlVector2", "1 2" }, { "MlVector3", "1 2 3" }, { "MlVector4", "1 2 3 4" },
         { "MlRotation", "0 0 0 1" },
         { "MlTransform", "1 0 0 0 1 0 0 0 1 0 0 0" }, { "MlMatrix34", "1 0 0 0 1 0 0 0 1 0 0 0" },
-        { "float3", "1 2 3" }, { "float4", "1 2 3 4" }, { "string", "\"x\"" },
+        { "float3", "1 2 3" }, { "float4", "1 2 3 4" }, { "string", "\"x\"" }, { "void*", "0" },
         { "IntArray", "[ 1 , 2 ]" }, { "FloatArray", "[ 1 , 2 ]" },
         { "ScalarArray", "[ 1 , 2 ]" }, { "Vector3Array", "[ 1 2 3 , 4 5 6 ]" },
     };
@@ -623,7 +623,11 @@ TEST_F(DatatypesOfTheToolsTest, GengroupReadsEveryDatatype) {
             "  ( Actor a1 A1 ( Property p " + row.type + " " + row.value + " ) ) ) )\n";
         ASSERT_TRUE(writeFile(dwp, text));
         ToolResult g = runTool("gengroup", { "-b", "none", dwp, "a.h", "g.h" }, scratch());
-        if (g.status != 0 || g.output.find("MleDsoLoader") != std::string::npos)
+        // A void* names a MediaRef, so the value of the test is not a good one:
+        // for it the type only has to be found.
+        bool isVoidStar = ! strcmp(row.type, "void*");
+        if ((! isVoidStar && g.status != 0) ||
+            g.output.find("MleDsoLoader") != std::string::npos)
             failed += std::string(" ") + row.type;
     }
     EXPECT_EQ(failed, "") << "gengroup cannot read these datatypes";
