@@ -124,6 +124,15 @@ build_script:
     make;
     sudo MLE_ROOT=$MLE_ROOT make install
 - sh: >-
+    cd /home/appveyor/projects/mle-core-dpp/DigitalPlayprint/master/linux/genant;
+    libtoolize;
+    aclocal;
+    automake --add-missing --ignore-deps;
+    autoconf;
+    ./configure;
+    make;
+    sudo MLE_ROOT=$MLE_ROOT make install
+- sh: >-
     cd /home/appveyor/projects/mle-core-dpp/DigitalPlayprint/master/linux/genppscript;
     libtoolize;
     aclocal;

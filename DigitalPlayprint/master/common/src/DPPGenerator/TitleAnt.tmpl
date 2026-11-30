@@ -35,12 +35,12 @@
     genppscript   the layout script of the playprint
     gendpp        the playprint, and the class that finds its chunks (DppTOC.java)
 
-  Use it with "ant -Dpackage=com.example.title", or import it into the build
-  file of the title. The mastering tools have to be in the PATH, and MLE_ROOT
-  has to be set, as the tools read their templates from it. Properties can be
-  set on the command line, for example:
+  Use it with "ant -f ${FILENAME} -Dpackage=com.example.title", or import it
+  into the build file of the title. The mastering tools have to be in the
+  PATH, and MLE_ROOT has to be set, as the tools read their templates from it.
+  Properties can be set on the command line, for example:
 
-    ant -Dpackage=com.example.title -Dworkprint=hello.dwp -Dtags=release -Dendian=l
+    ant -f ${FILENAME} -Dpackage=com.example.title -Dendian=l -Dtags=release
 
   The target "compile" compiles the generated classes. It needs the Magic
   Lantern Java runtime, mlert.jar.
@@ -102,7 +102,7 @@
 
   <target name="check">
     <fail unless="package"
-          message="Set the Java package of the title: ant -Dpackage=com.example.title"/>
+          message="Set the Java package of the title: ant -f ${FILENAME} -Dpackage=com.example.title"/>
     <fail message="The Digital Workprint does not exist: \${workprint}">
       <condition>
         <not><available file="\${workprint}"/></not>

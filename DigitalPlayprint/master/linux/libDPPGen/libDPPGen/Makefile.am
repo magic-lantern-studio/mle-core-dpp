@@ -10,7 +10,8 @@ lib_LTLIBRARIES = libDPPGen.la
 # Sources for libDPPGen
 libDPPGen_la_SOURCES = \
 	../../../common/src/DPPGenerator/DppGenCode.cpp \
-	../../../common/src/DPPGenerator/DppGenMakefile.cpp
+	../../../common/src/DPPGenerator/DppGenMakefile.cpp \
+	../../../common/src/DPPGenerator/DppGenAnt.cpp
 
 # Linker options libTestProgram
 libDPPGen_la_LDFLAGS = -version-info 1:0:0

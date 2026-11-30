@@ -59,7 +59,7 @@ jobs:
       - name: Build and install tools
         run: |
           set -e
-          for tool in gentables gengroup genmedia genscene genmakefile genppscript gendpp dumpgroup dumpmedia dumpscene dumpdpp; do
+          for tool in gentables gengroup genmedia genscene genmakefile genant genppscript gendpp dumpgroup dumpmedia dumpscene dumpdpp; do
             build=build/$tool
             cmake -S DigitalPlayprint/master/linux/$tool -B "$build" -G "Unix Makefiles" \
               -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \

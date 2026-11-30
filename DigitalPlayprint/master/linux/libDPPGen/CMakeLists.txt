@@ -89,13 +89,15 @@ add_compile_definitions(
 add_library(
   dppgenShared SHARED
     ../../common/src/DPPGenerator/DppGenCode.cpp
-    ../../common/src/DPPGenerator/DppGenMakefile.cpp)
+    ../../common/src/DPPGenerator/DppGenMakefile.cpp
+    ../../common/src/DPPGenerator/DppGenAnt.cpp)
 
 # Specify the static library
 add_library(
   dppgenStatic STATIC
     ../../common/src/DPPGenerator/DppGenCode.cpp
-    ../../common/src/DPPGenerator/DppGenMakefile.cpp)
+    ../../common/src/DPPGenerator/DppGenMakefile.cpp
+    ../../common/src/DPPGenerator/DppGenAnt.cpp)
 
 # Specify the shared library properties
 set_target_properties(dppgenShared PROPERTIES
@@ -141,6 +143,7 @@ install(
     FILES
     	../../common/include/mle/DppGenCode.h
 	../../common/include/mle/DppGenMakefile.h
+	../../common/include/mle/DppGenAnt.h
     DESTINATION
       include/mle)
 
