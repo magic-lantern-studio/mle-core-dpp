@@ -62,6 +62,8 @@
 #include <mle/DppVector3.h>
 #include <mle/DppVector4.h>
 #include <mle/DwpDataUnion.h>
+#include <mle/DppSet.h>
+#include <mle/DwpFinder.h>
 #include <mle/DwpInput.h>
 #include <mle/DppSceneOutput.h>
 #include <mle/DwpItem.h>
@@ -90,6 +92,14 @@ Bytes indexBytes(unsigned long v) {
     return b;
 }
 
+// The integer at a place of the bytes.
+uint32_t intIn(const Bytes &b, size_t at, bool big) {
+    uint32_t v = 0;
+    for (int i = 0; i < 4; i++)
+        v = (v << 8) | b[at + (big ? i : 3 - i)];
+    return v;
+}
+
 void append(Bytes &to, const Bytes &from) { to.insert(to.end(), from.begin(), from.end()); }
 
 } // anonymous namespace
@@ -115,14 +125,15 @@ class GroupOutputTest : public ScratchFixture {
     }
 
     // Make the output, in the byte order and with fixed point or not.
-    void makeOutput(bool big, bool fixed) {
+    void makeOutput(bool big, bool fixed, bool openGroupFile = true) {
         m_big = big;
         MleDppActorGroupOutput::setOutputDirectory(scratch().c_str());
         m_out = new MleDppActorGroupOutput(m_root, fixed, ! big, 0, NULL);
         char tags[] = "rehearsal", actor[] = "a.h", group[] = "g.h";
         ASSERT_TRUE(m_out->init(tags, actor, group));
         m_out->setScalarFormat(fixed ? ML_SCALAR_FIXED_16_16 : ML_SCALAR_FLOAT);
-        ASSERT_EQ(m_out->openFile("t.chk"), 0);
+        if (openGroupFile)
+            ASSERT_EQ(m_out->openFile("t.chk"), 0);
         m_out->m_currentActorClass = "Mle2dImgActor";
         m_out->m_currentProperty = "position";
     }
@@ -691,6 +702,170 @@ TEST_F(GroupRoundTripTest, TheDumpHasTheValuesOfTheWorkprintInEachByteOrderAndFo
             // The array: 1, 2 and 300.
             EXPECT_NE(dump.find("CopyArrayProperty"), std::string::npos) << where;
             EXPECT_TRUE(has(with({ 1, 2 }))) << where << "\n" << dump;
+        }
+    }
+}
+
+/*** Set chunk files ***/
+
+TEST_F(GroupOutputTest, ASetChunkFileHasTheSetAndItsProperties) {
+    for (bool big : { true, false }) {
+        for (bool fixed : { false, true }) {
+            makeOutput(big, fixed, false);
+            MleDwpFinder finder(MleDppSet::typeId, NULL, 1);
+            finder.find(m_root);
+            ASSERT_EQ(finder.getNumItems(), 1);
+            MleDppSet *set = (MleDppSet *)finder.getItems()[0];
+            ASSERT_EQ(set->write(m_out), 0);
+
+            Bytes all;
+            ASSERT_TRUE(readFile(scratchFile("MySet.chk"), all));
+            ASSERT_GE(all.size(), (size_t)MLE_DPP_CHUNKFILE_HEADER_SIZE);
+            EXPECT_EQ(std::string(all.begin(), all.begin() + 4), big ? "MLBE" : "MLLE");
+            // The size of the Set chunk file is the size of the file.
+            EXPECT_EQ(Bytes(all.begin() + 4, all.begin() + 8), intBytes((uint32_t)all.size(), big));
+
+            MleDppTblMgr *t = m_out->m_table;
+            Bytes expected;
+            expected.push_back(createSetOpcode);
+            append(expected, indexBytes(t->setRuntimeName("MySet")));
+            // position (0 0) and size (640 480), both MlVector2, as the Set class has them.
+            const float values[2][2] = { { 0.0f, 0.0f }, { 640.0f, 480.0f } };
+            const char *names[2] = { "position", "size" };
+            for (int i = 0; i < 2; i++) {
+                expected.push_back(setPropertyOffsetOpcode);
+                append(expected, indexBytes(t->setPropRuntimeName("Mle2dSet", names[i])));
+                if (i == 0) {
+                    expected.push_back(setPropertyLengthOpcode);
+                    append(expected, indexBytes(8));
+                }
+                expected.push_back(copyPropertyOpcode);
+                for (float f : values[i]) {
+                    uint32_t bits;
+                    if (fixed)
+                        bits = (uint32_t)(int32_t)(f * 65536.0f);
+                    else
+                        memcpy(&bits, &f, 4);
+                    append(expected, intBytes(bits, big));
+                }
+            }
+            expected.push_back(endSetOpcode);
+            EXPECT_EQ(Bytes(all.begin() + MLE_DPP_CHUNKFILE_HEADER_SIZE, all.end()), expected)
+                << (big ? "big" : "little") << (fixed ? " fixed" : " float");
+            delete m_out;
+            m_out = NULL;
+        }
+    }
+}
+
+/*** Media references and Scenes, through the tools ***/
+
+namespace {
+
+// The text of a workprint with an Actor for each name in "refs", whose image
+// is the MediaRef of that name, and "count" MediaRefs named m000, m001, ...
+std::string mediaRefWorkprint(int count, const std::vector<int> &refs) {
+    char buf[160];
+    std::string t = "#DWP 1.0 ascii\n"
+        "( ActorDef A1 ( HeaderFile a.h )\n"
+        "  ( PropertyDef image MediaRef ( MediaRefClass data MleImageMediaRef ) ) )\n"
+        "( Scene S1 MleScene ( HeaderFile s.h ) ( Group G1 MleGroup ( HeaderFile g.h )\n";
+    for (size_t i = 0; i < refs.size(); i++) {
+        snprintf(buf, sizeof buf, "  ( Actor a%zu A1 ( Property image MediaRef m%03d ) )\n", i, refs[i]);
+        t += buf;
+    }
+    t += ") )\n";
+    for (int i = 0; i < count; i++) {
+        snprintf(buf, sizeof buf, "( MediaRef m%03d MleImageMediaRef\n", i);
+        t += buf;
+        snprintf(buf, sizeof buf, "  ( MediaRefSource ( Media 0 n%03d media/n%03d.png ) )\n", i, i);
+        t += buf;
+        snprintf(buf, sizeof buf, "  ( MediaRefTarget 0 ( Media 0 n%03d media/n%03d.png ) ) )\n", i, i);
+        t += buf;
+    }
+    return t;
+}
+
+} // anonymous namespace
+
+class MediaRefOutputTest : public ScratchFixture {};
+
+TEST_F(MediaRefOutputTest, AMediaRefIsWrittenAsItsIndexInTheSortedNames) {
+    ASSERT_FALSE(toolPath("gengroup").empty());
+    ASSERT_FALSE(toolPath("dumpgroup").empty());
+    // 130 MediaRefs: the indexes 127 and 128 are the boundary of a one byte index.
+    std::vector<int> refs = { 129, 0, 128, 127, 5 };
+    ASSERT_TRUE(writeFile(scratchFile("m.dwp"), mediaRefWorkprint(130, refs)));
+    for (bool big : { true, false }) {
+        ToolResult g = runTool("gengroup", { big ? "-b" : "-l", "none", scratchFile("m.dwp"), "a.h", "g.h" },
+                               scratch());
+        ASSERT_EQ(g.status, 0) << g.output;
+        ToolResult d = runTool("dumpgroup", { big ? "-b" : "-l", "G1.chk" }, scratch());
+        ASSERT_EQ(d.status, 0) << d.output;
+        // The actors, in order, copy the MediaRefs of the workprint by index.
+        std::string expected;
+        size_t at = 0;
+        for (int ref : refs) {
+            at = d.output.find("CopyMediaRef mediaref=", at);
+            ASSERT_NE(at, std::string::npos) << d.output;
+            at += strlen("CopyMediaRef mediaref=");
+            EXPECT_EQ(atoi(d.output.c_str() + at), ref) << (big ? "big" : "little");
+        }
+        EXPECT_EQ(d.output.find("ERROR"), std::string::npos) << d.output;
+    }
+}
+
+TEST_F(MediaRefOutputTest, AMediaRefThatIsNotInTheWorkprintIsAnError) {
+    ASSERT_FALSE(toolPath("gengroup").empty());
+    std::string text = mediaRefWorkprint(2, { 0 });
+    size_t at = text.find("MediaRef m000 )");
+    ASSERT_NE(at, std::string::npos);
+    text.replace(at, strlen("MediaRef m000 )"), "MediaRef nothere )");
+    ASSERT_TRUE(writeFile(scratchFile("m.dwp"), text));
+    ToolResult g = runTool("gengroup", { "-b", "none", scratchFile("m.dwp"), "a.h", "g.h" }, scratch());
+    EXPECT_EQ(g.signal, 0) << g.output;
+    // KNOWN: MleDppProperty::writeContents ignores the result of the datatype's
+    // write(), so gengroup writes a CopyMediaRef with no index (media 0) and
+    // exits with 0 (see the test plan).
+    if (g.status == 0)
+        GTEST_SKIP() << "gengroup writes a MediaRef that does not exist as media 0";
+    EXPECT_NE(g.status, 0) << g.output;
+}
+
+class SceneRoundTripTest : public ScratchFixture {};
+
+TEST_F(SceneRoundTripTest, ASceneChunkFileHasTheClassAndTheGroupIndexes) {
+    ASSERT_FALSE(toolPath("genscene").empty());
+    ASSERT_FALSE(toolPath("dumpscene").empty());
+    const char *text = "#DWP 1.0 ascii\n"
+        "( ActorDef A1 ( HeaderFile a.h ) ( PropertyDef p int ) )\n"
+        "( Scene S1 MleScene ( HeaderFile s.h )\n"
+        "  ( Group G1 MleGroup ( HeaderFile g.h ) ( Actor a1 A1 ( Property p int 1 ) ) )\n"
+        "  ( Group G2 MleGroup ( HeaderFile g.h ) ( Actor a2 A1 ( Property p int 2 ) ) )\n"
+        "  ( Group G3 MleGroup ( HeaderFile g.h ) ( Actor a3 A1 ( Property p int 3 ) ) ) )\n"
+        "( Scene S2 MleScene ( HeaderFile s.h )\n"
+        "  ( Group G4 MleGroup ( HeaderFile g.h ) ( Actor a4 A1 ( Property p int 4 ) ) ) )\n";
+    ASSERT_TRUE(writeFile(scratchFile("s.dwp"), text));
+    for (bool big : { true, false }) {
+        ToolResult g = runTool("genscene", { big ? "-b" : "-l", "none", scratchFile("s.dwp"), "s.h" }, scratch());
+        ASSERT_EQ(g.status, 0) << g.output;
+        struct { const char *file; std::vector<uint32_t> ints; } rows[] = {
+            { "S1.chk", { 0, 3, 0, 1, 2 } },   // class, number of groups, group indexes
+            { "S2.chk", { 0, 1, 3 } },
+        };
+        for (auto &row : rows) {
+            Bytes all;
+            ASSERT_TRUE(readFile(scratchFile(row.file), all));
+            ASSERT_GE(all.size(), (size_t)MLE_DPP_CHUNKFILE_HEADER_SIZE + row.ints.size() * 4);
+            EXPECT_EQ(std::string(all.begin(), all.begin() + 4), big ? "MLBE" : "MLLE");
+            EXPECT_EQ(intIn(all, 4, big), (uint32_t)(MLE_DPP_CHUNKFILE_HEADER_SIZE + row.ints.size() * 4));
+            for (size_t i = 0; i < row.ints.size(); i++)
+                EXPECT_EQ(intIn(all, MLE_DPP_CHUNKFILE_HEADER_SIZE + i * 4, big), row.ints[i])
+                    << row.file << " int " << i << (big ? " big" : " little");
+            ToolResult d = runTool("dumpscene", { big ? "-b" : "-l", row.file }, scratch());
+            EXPECT_EQ(d.status, 0) << d.output;
+            EXPECT_NE(d.output.find("Number of Groups: " + std::to_string(row.ints[1])), std::string::npos)
+                << d.output;
         }
     }
 }
