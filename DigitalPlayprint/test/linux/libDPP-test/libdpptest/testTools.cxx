@@ -153,6 +153,12 @@ class ToolsTest : public ScratchFixture {
                 ADD_FAILURE() << step.tool << " exit " << r.status << ": " << r.output;
                 return false;
             }
+            // An item that the reader does not know (a GroupRef was one) is
+            // looked for as a shared library.
+            if (r.output.find("MleDsoLoader") != std::string::npos) {
+                ADD_FAILURE() << step.tool << " looked for a library of an item: " << r.output;
+                return false;
+            }
         }
         return true;
     }
