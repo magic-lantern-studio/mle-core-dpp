@@ -338,6 +338,22 @@ TEST_F(ToolsTest, ThePipelineMastersTheWorkprintWithGroupRefsAndTheOneWithMediaR
     EXPECT_EQ(access(scratchFile("media/sound.chk").c_str(), F_OK), 0);
 }
 
+// An ActorSet is an item of the workprint that the reader knows: the tools do
+// not look for a library of it, and the Actor in it is written.
+TEST_F(ToolsTest, ThePipelineMastersAWorkprintWithAnActorSet) {
+    if (!need({ "gentables", "gengroup", "genscene", "genmedia", "genppscript", "gendpp", "dumpgroup" }))
+        return;
+    ASSERT_TRUE(writeFile(scratchFile("w.dwp"),
+        "#DWP 1.0 ascii\n( ActorDef A ( HeaderFile a.h ) ( PropertyDef p int ) )\n"
+        "( SetDef Mid ( HeaderFile m.h ) )\n( Stage St QtStage ( Set S1 Mid ) )\n"
+        "( Scene S MleScene ( HeaderFile s.h ) ( Group G MleGroup ( HeaderFile g.h )\n"
+        "  ( ActorSet S1 ( Actor a1 A ( Property p int 1 ) ) ) ) )\n"));
+    ASSERT_TRUE(master("w.dwp", true, scratch()));
+    ToolResult dump = run("dumpgroup", { "G.chk" });
+    EXPECT_EQ(dump.status, 0) << dump.output;
+    EXPECT_NE(dump.output.find("Number of Actors: 1"), std::string::npos) << dump.output;
+}
+
 /*** The dump tools ***/
 
 // The text of each dump tool is golden, for each byte order, once the dates

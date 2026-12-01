@@ -49,6 +49,7 @@
 #include "mle/Dpp.h"
 
 #include "mle/DppActor.h"
+#include "mle/DppActorSet.h"
 #include "mle/DwpActorDef.h"
 #include "mle/DwpActorTemplate.h"
 //#include "mle/DppForum.h"
@@ -153,6 +154,7 @@ void mleDppInit(void)
 
 	// Initialize Playprint items
 	MleDppActor::initClass();
+	MleDppActorSet::initClass();
 	//MleDppDelegateAttachment::initClass();
 	//MleDppDelegateBinding::initClass();
 	MleDppRoleAttachment::initClass();
