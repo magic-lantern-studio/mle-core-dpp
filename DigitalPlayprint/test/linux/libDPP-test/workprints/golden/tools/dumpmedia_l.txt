@@ -1,0 +1,14 @@
+Dumping MediaRef Chunk File: logo.chk
+
+File Format: Little Endian
+
+Chunk File ID: 0
+Chunk File Version: 1
+Chunk File Creation Date: MASKED
+Chunk File CRC: 0
+
+Flag Data: 0
+Type Data: 0
+Number of MediaRefs: 1
+	Media Type: n000
+	External Media Reference: media/logo.png

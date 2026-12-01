@@ -1,0 +1,11 @@
+Digital Playprint Header
+	Version: 1
+	Creation Date: MASKED
+
+Digital Playprint Table of Contents
+	Processing next entry: quark = 0: offset = 64.
+	Processing next entry: quark = 0: offset = 118.
+	Processing next entry: quark = 0: offset = 152.
+
+Actor Group Chunk
+00 00 00 00 01 81 82 83 86 87 04 8C 

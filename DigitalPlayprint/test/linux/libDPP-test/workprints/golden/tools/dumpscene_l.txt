@@ -1,0 +1,8 @@
+Contents of S1.chk
+
+Group Name Offset (offset=24)
+Scene Id: 0
+Number of Groups: 2
+
+	Group 0
+	Group 1

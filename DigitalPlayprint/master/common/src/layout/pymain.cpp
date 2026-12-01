@@ -335,6 +335,13 @@ int main(int argc, char *argv[])
         endPlayprint();
     }
 
+    // A script that made no playprint did not do its job.
+    if (scriptStatus == 0 && state->m_playprint == NULL && state->m_chunks->getUsed() == 0) {
+        fprintf(stderr, "Error: script %s did not make a playprint\n",
+                state->m_scriptfile);
+        scriptStatus = 1;
+    }
+
     // A script that failed leaves no output: the playprint and the generated
     // code files are removed, as they are empty or only partly written.
     if (scriptStatus != 0) {

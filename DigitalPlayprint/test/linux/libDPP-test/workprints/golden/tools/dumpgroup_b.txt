@@ -1,0 +1,13 @@
+Media Reference Offset (offset=30)
+Group Id: 0
+Number of Actors: 2
+
+0081 001 CreateActor actor=1
+0086 001 SetProperty index=1
+0087 004 SetPropertyLength length=4
+0088     CopyProperty
+         Data 00 00 00 07
+0082 001 SetSet set=1
+0083 000 BindRole role=0, # actor=1
+0081 001 CreateActor actor=1
+008a     EndActorGroup
