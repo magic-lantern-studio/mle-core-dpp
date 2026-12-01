@@ -304,11 +304,7 @@ static void parseStream(unsigned char*& contents, int size)
 		switch (opcode)
 		{
 		  case setSetOpcode:
-			if (currentActor)
-			{
-				currentActor = -1;
-				currentRole = -1;
-			}
+			// The Set of an Actor follows its CreateActor, so the Actor goes on.
 			currentSet = readIndex(contents);
 			printf("%04x %03d SetSet set=%d\n",
 			   opcode, currentSet,currentSet);
@@ -316,6 +312,8 @@ static void parseStream(unsigned char*& contents, int size)
 
 		  case createActorOpcode:
 			currentActor = readIndex(contents);
+			// A new Actor has no Role yet.
+			currentRole = -1;
 			printf("%04x %03d CreateActor actor=%d\n",
 			   opcode, currentActor, currentActor);
 			break;

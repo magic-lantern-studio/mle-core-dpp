@@ -432,6 +432,11 @@ const BadWorkprint kBadWorkprints[] = {
       "( Scene S MleScene ( HeaderFile s.h ) ( Group G MleGroup ( HeaderFile g.h )\n"
       "  ( Actor x A ( Property p int 1 ) ( RoleBinding R NoSuchSet ) ) ) )\n",
       "NoSuchSet" },
+    { "GroupRef to a missing Group",
+      "#DWP 1.0 ascii\n( ActorDef A ( HeaderFile a.h ) ( PropertyDef p int ) )\n"
+      "( Scene S MleScene ( HeaderFile s.h ) ( Group G MleGroup ( HeaderFile g.h )\n"
+      "  ( Actor x A ( Property p int 1 ) ) ) ( GroupRef Nowhere ) )\n",
+      "GroupRef Nowhere" },
     { "property of two types",
       "#DWP 1.0 ascii\n( ActorDef A ( HeaderFile a.h ) ( PropertyDef p int ) )\n"
       "( Scene S MleScene ( HeaderFile s.h ) ( Group G MleGroup ( HeaderFile g.h )\n"

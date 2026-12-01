@@ -66,6 +66,7 @@
 #include "mle/DwpRoleBinding.h"
 #include "mle/DwpRoleDef.h"
 #include "mle/DwpGroup.h"
+#include "mle/DwpGroupRef.h"
 #include "mle/DwpScene.h"
 #include "mle/DwpForum.h"
 #include "mle/DwpForumDef.h"
@@ -1236,6 +1237,21 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
         m_groupClassTable.used = j+1;
     }
     
+    // Every Group reference names a Group that is in the workprint.
+    MleDwpFinder groupRefFinder(MleDwpGroupRef::typeId,NULL,1);
+    groupRefFinder.find(root);
+    for ( i = 0; i < groupRefFinder.getNumItems(); i++ )
+    {
+        MleDwpItem *ref = groupRefFinder.getItems()[i];
+        if ( mapGroupInstanceToIndex(ref->getName(),&m_groupInstanceTable) ==
+             MLE_DPP_BADTBL_INDEX )
+        {
+            fprintf(stderr,"error: the GroupRef %s names a Group that is not in the workprint.\n",
+                ref->getName());
+            status = FALSE;
+        }
+    }
+
     // PROCESS SCENE TYPE TABLE
     
     // Find all scenes in the workprint.

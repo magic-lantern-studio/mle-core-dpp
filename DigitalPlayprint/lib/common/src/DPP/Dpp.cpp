@@ -63,6 +63,7 @@
 #include "mle/DwpRoleDef.h"
 #include "mle/DwpDSOFile.h"
 #include "mle/DppGroup.h"
+#include "mle/DppGroupRef.h"
 #include "mle/DppScene.h"
 #include "mle/DwpBoot.h"
 #include "mle/DwpHeaderFile.h"
@@ -159,6 +160,7 @@ void mleDppInit(void)
 	//MleDppForum::initClass();
 	MleDppSet::initClass();
 	MleDppGroup::initClass();
+	MleDppGroupRef::initClass();
 	MleDppScene::initClass();
 	MleDppProperty::initClass();
 	MleDwpPropertyDef::initClass();
