@@ -331,7 +331,20 @@ int main(int argc,char *argv[])
     // Write the scene and its chunk to output.
     for ( i = 0; i < nScenes; i++ )
     {
-        ((MleDppScene *)scenes[i])->write(out);
+        if (((MleDppScene *)scenes[i])->write(out) != 0)
+        {
+            // Do not leave a chunk file that has a wrong value in it.
+            fprintf(stderr,"%s : Unable to generate the Scene %s\n",
+                    args.commandName,scenes[i]->getName());
+            out->closeFile();
+            char failedFile[FILENAME_MAX*2];
+            if ( args.outputDir != NULL )
+                sprintf(failedFile, "%s/%s.chk", args.outputDir, scenes[i]->getName());
+            else
+                sprintf(failedFile, "%s.chk", scenes[i]->getName());
+            remove(failedFile);
+            return 1;
+        }
 
         if (out->closeFile() != 0)
         {
