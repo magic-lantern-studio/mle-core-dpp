@@ -339,7 +339,8 @@ TEST_F(ToolsTest, ThePipelineMastersTheWorkprintWithGroupRefsAndTheOneWithMediaR
 }
 
 // An ActorSet is an item of the workprint that the reader knows: the tools do
-// not look for a library of it, and the Actor in it is written.
+// not look for a library of it, and the Actor in it is written (as if the
+// ActorSet were not there).
 TEST_F(ToolsTest, ThePipelineMastersAWorkprintWithAnActorSet) {
     if (!need({ "gentables", "gengroup", "genscene", "genmedia", "genppscript", "gendpp", "dumpgroup" }))
         return;
@@ -352,6 +353,9 @@ TEST_F(ToolsTest, ThePipelineMastersAWorkprintWithAnActorSet) {
     ToolResult dump = run("dumpgroup", { "G.chk" });
     EXPECT_EQ(dump.status, 0) << dump.output;
     EXPECT_NE(dump.output.find("Number of Actors: 1"), std::string::npos) << dump.output;
+    // The Set of the ActorSet is not used: it is a known limit of the tools
+    // (the Set of an Actor is the Set of its RoleBinding), so the Actor has none.
+    EXPECT_EQ(dump.output.find("SetSet"), std::string::npos) << dump.output;
 }
 
 /*** The dump tools ***/
