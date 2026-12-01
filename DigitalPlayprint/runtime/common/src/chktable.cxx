@@ -49,6 +49,7 @@
 // Include system header files.
 #include <stdio.h>
 #if defined(_WINDOWS) || defined(__linux__)
+#include <stdlib.h>
 #include <string.h>
 #else
 #include <unistd.h>
@@ -66,6 +67,17 @@ MleDppChunkTable::MleDppChunkTable()
 {
     m_used = m_allocated = 0;
     m_tbl = NULL;
+}
+
+MleDppChunkTable::~MleDppChunkTable()
+{
+    // The table owns the names that were added.
+    for (MlInt i = 0; i < m_used; i++)
+    {
+        free(m_tbl[i].m_filename);
+        free(m_tbl[i].m_name);
+    }
+    mlFree(m_tbl);
 }
 
 MlUInt MleDppChunkTable::getOffset(MlInt index)

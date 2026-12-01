@@ -105,6 +105,7 @@ class DppItemsTest : public ScratchFixture {
 
     void TearDown() override {
         delete m_out;
+        delete m_root;
         MleDppActorGroupOutput::setOutputDirectory(NULL);
         delete m_in;
         ScratchFixture::TearDown();

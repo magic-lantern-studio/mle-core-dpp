@@ -312,6 +312,8 @@ TEST_F(ProcessMediaRefTest, ExternalKeepsTheName) {
     EXPECT_EQ(out->m_type, in.m_type);
     EXPECT_EQ(out->m_size, 11u);
     EXPECT_STREQ(out->m_data, "media/a.png");
+    mlFree(out->m_data);
+    delete out;
 }
 
 TEST_F(ProcessMediaRefTest, InternalReadsTheFile) {
@@ -332,6 +334,8 @@ TEST_F(ProcessMediaRefTest, InternalReadsTheFile) {
     EXPECT_EQ(memcmp(out->m_data, bytes.data(), bytes.size()), 0);
     // The reference that was passed in is not changed.
     EXPECT_EQ(in.m_data, media.c_str());
+    mlFree(out->m_data);
+    delete out;
 }
 
 TEST_F(ProcessMediaRefTest, MissingFileAndUnknownTypeAreRefused) {

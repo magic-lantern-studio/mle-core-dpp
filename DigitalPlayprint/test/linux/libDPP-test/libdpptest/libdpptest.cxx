@@ -211,6 +211,14 @@ ToolResult runTool(const std::string &tool,
         const char *oldPath = getenv("LD_LIBRARY_PATH");
         std::string libPath = root + "/lib" + (oldPath != NULL ? std::string(":") + oldPath : "");
         setenv("LD_LIBRARY_PATH", libPath.c_str(), 1);
+        // In a build with the sanitizers a tool is still checked for memory
+        // errors, but not for what it has not freed when it exits: a tool is a
+        // short program that leaves the freeing to the exit. The leaks of the
+        // libraries are checked in the process of the tests.
+        const char *oldAsan = getenv("ASAN_OPTIONS");
+        std::string asan = std::string(oldAsan != NULL ? oldAsan : "") +
+                           (oldAsan != NULL ? ":" : "") + "detect_leaks=0";
+        setenv("ASAN_OPTIONS", asan.c_str(), 1);
         if (! workDir.empty() && chdir(workDir.c_str()) != 0)
             _exit(126);
         execv(path.c_str(), argv.data());

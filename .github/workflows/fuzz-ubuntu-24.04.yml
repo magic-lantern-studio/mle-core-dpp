@@ -1,0 +1,90 @@
+name: Fuzz (Ubuntu 24.04)
+
+# Fuzz the readers of the playprint and of the chunk files, and the generators
+# of the chunk files, with libFuzzer (clang) for a fixed time, starting from
+# the seeds in the test directory. A crash fails the job and the input that
+# caused it is uploaded. Run weekly, or by hand with a longer time.
+#
+# Note: scheduled workflows are switched off by GitHub after 60 days without
+# activity in the repository.
+on:
+  schedule:
+    - cron: "43 4 * * 0"
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: "Seconds to fuzz"
+        default: "600"
+
+env:
+  MLE_ROOT: ${{ github.workspace }}/MagicLantern
+  FUZZ_DIR: DigitalPlayprint/test/linux/libDPP-test
+  SANITIZE: -fsanitize=address,undefined -fno-omit-frame-pointer
+
+jobs:
+  fuzz:
+    name: libFuzzer (${{ github.event.inputs.seconds || '300' }} s)
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang cmake pkg-config python3-dev zlib1g-dev libgtest-dev
+
+      - name: Download mle-core-dwp artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download \
+            --repo magic-lantern-studio/mle-core-dwp \
+            --name mle-core-dwp-ubuntu-24.04-Debug \
+            --dir "$MLE_ROOT"
+
+      - name: Build and install the libraries with the sanitizers
+        env:
+          CC: clang
+          CXX: clang++
+        run: |
+          set -e
+          for dir in DigitalPlayprint/lib/linux DigitalPlayprint/runtime/linux DigitalPlayprint/master/linux; do
+            build=build/$(echo "$dir" | tr / _)
+            cmake -S "$dir" -B "$build" -G "Unix Makefiles" \
+              -DCMAKE_BUILD_TYPE=Debug \
+              -DCMAKE_C_FLAGS="$SANITIZE" -DCMAKE_CXX_FLAGS="$SANITIZE" \
+              -DCMAKE_INSTALL_PREFIX="$MLE_ROOT" -DCMAKE_PREFIX_PATH="$MLE_ROOT"
+            cmake --build "$build" --parallel 4
+            cmake --install "$build"
+          done
+
+      - name: Build the fuzzer
+        env:
+          CC: clang
+          CXX: clang++
+        run: |
+          cmake -S $FUZZ_DIR -B build/test -G "Unix Makefiles" \
+            -DCMAKE_BUILD_TYPE=Debug -DDPPTEST_LIBFUZZER=ON \
+            -DCMAKE_PREFIX_PATH="$MLE_ROOT"
+          cmake --build build/test --target fuzzDppInput
+
+      # The corpus is the seeds in the test directory; new inputs go to a
+      # separate directory.
+      - name: Fuzz
+        env:
+          LSAN_OPTIONS: suppressions=${{ github.workspace }}/DigitalPlayprint/test/linux/libDPP-test/fuzz/lsan.supp
+        run: |
+          mkdir -p corpus-new crashes
+          build/test/fuzzDppInput corpus-new $FUZZ_DIR/fuzz/seeds \
+            -dict=$FUZZ_DIR/fuzz/dpp.dict \
+            -max_total_time=${{ github.event.inputs.seconds || '300' }} \
+            -artifact_prefix=crashes/ -timeout=20
+
+      - name: Upload crashes
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-crashes
+          path: crashes

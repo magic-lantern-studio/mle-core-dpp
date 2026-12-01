@@ -380,7 +380,7 @@ int MleDppActorGroupOutput::closeFile(void)
         for (int counter = 0; counter < m_numReferences; counter++)
             mlFWrite(m_references[counter]->getName(),
                 strlen(m_references[counter]->getName()) + 1, 1, m_fp);
-        delete m_references;
+        delete[] m_references;
         m_references = NULL;
         m_numReferences = 0;
     }
@@ -537,7 +537,8 @@ int MleDppActorGroupOutput::writeChunkFileMarker(void)
 int MleDppActorGroupOutput::writeInt(int d)
 {
     unsigned char data[4];
-    unsigned long intBits = *(unsigned long *)&d;
+    // Not a read of a long from an int: that is 8 bytes from a 4 byte object.
+    uint32_t intBits = (uint32_t)d;
     
     if (m_littleEndian)
     {

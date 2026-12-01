@@ -125,8 +125,11 @@ MleDppGroup::write(MleDppActorGroupOutput *out)
 
     // Open output file.
     char groupChunkFile[FILENAME_MAX];
-    sprintf(groupChunkFile, "%s.chk", getName());
-    out->openFile(groupChunkFile);
+    snprintf(groupChunkFile, sizeof(groupChunkFile), "%s.chk", getName());
+    // Nothing can be written if the file is not open (a name that is not a
+    // name of a file, or a directory that is not there).
+    if (out->openFile(groupChunkFile) != 0)
+        return 1;
 
     // Find all the actors in this group.
     //MleDwpFinder actorFinder(MleDwpActor::typeId,NULL,1);

@@ -121,6 +121,8 @@ class GroupOutputTest : public ScratchFixture {
 
     void TearDown() override {
         delete m_out;
+        delete m_root;
+        delete m_in;
         MleDppActorGroupOutput::setOutputDirectory(NULL);
         ScratchFixture::TearDown();
     }
@@ -128,6 +130,7 @@ class GroupOutputTest : public ScratchFixture {
     // Make the output, in the byte order and with fixed point or not.
     void makeOutput(bool big, bool fixed, bool openGroupFile = true) {
         m_big = big;
+        delete m_out;
         MleDppActorGroupOutput::setOutputDirectory(scratch().c_str());
         m_out = new MleDppActorGroupOutput(m_root, fixed, ! big, 0, NULL);
         char tags[] = "rehearsal", actor[] = "a.h", group[] = "g.h";
@@ -439,10 +442,11 @@ namespace {
 // An array as the workprint reader builds it: the elements are in a block of
 // bytes, and the array owns the block.
 MleArray<char> *makeArray(int count, int elementSize, const void *elements) {
-    char *block = (char *)mlMalloc(count > 0 ? count * elementSize : 1);
-    if (count > 0)
-        memcpy(block, elements, count * elementSize);
-    return count > 0 ? new MleArray<char>(count, block) : new MleArray<char>();
+    if (count <= 0)
+        return new MleArray<char>();
+    char *block = (char *)mlMalloc(count * elementSize);
+    memcpy(block, elements, count * elementSize);
+    return new MleArray<char>(count, block);
 }
 
 } // anonymous namespace
@@ -536,11 +540,14 @@ class SceneOutputTest : public ScratchFixture {
 
     void TearDown() override {
         delete m_out;
+        delete m_root;
+        delete m_in;
         MleDppSceneOutput::setOutputDirectory(NULL);
         ScratchFixture::TearDown();
     }
 
     void makeOutput(bool big, bool fixed) {
+        delete m_out;
         MleDppSceneOutput::setOutputDirectory(scratch().c_str());
         m_out = new MleDppSceneOutput(m_root, fixed, ! big, 0, NULL);
         char tags[] = "rehearsal", scene[] = "s.h";

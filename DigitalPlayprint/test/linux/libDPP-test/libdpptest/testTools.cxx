@@ -249,6 +249,22 @@ TEST_F(ToolsTest, AWorkprintWithAnIncludeThatIsNotFoundStopsTheTools) {
     }
 }
 
+// The chunk files cannot be written to a directory that is not there: the tools
+// stop, they do not crash (genscene wrote to a file that was not open).
+TEST_F(ToolsTest, AnOutputDirectoryThatIsNotThereStopsTheGenerators) {
+    if (!need({ "gengroup", "genscene" }))
+        return;
+    std::string text;
+    ASSERT_TRUE(readFile(workprintPath("HelloCube.dwp"), text));
+    ASSERT_TRUE(writeFile(scratchFile("HelloCube.dwp"), text));
+    ToolResult group = run("gengroup", { "-b", "-d", "no/such/dir", "rehearsal", "HelloCube.dwp", "a.h", "g.h" });
+    EXPECT_NE(group.status, 0) << group.output;
+    EXPECT_EQ(group.signal, 0) << group.output;
+    ToolResult scene = run("genscene", { "-b", "-d", "no/such/dir", "rehearsal", "HelloCube.dwp", "s.h" });
+    EXPECT_NE(scene.status, 0) << scene.output;
+    EXPECT_EQ(scene.signal, 0) << scene.output;
+}
+
 /*** The pipeline ***/
 
 // The whole pipeline in each byte order: the files that are written, the chunk

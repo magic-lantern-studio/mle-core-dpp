@@ -325,7 +325,8 @@ int MleDppSceneOutput::writeChunkFileMarker(void)
 int MleDppSceneOutput::writeInt(int d)
 {
     unsigned char data[4];
-    unsigned long intBits = *(unsigned long *)&d;
+    // Not a read of a long from an int: that is 8 bytes from a 4 byte object.
+    uint32_t intBits = (uint32_t)d;
     
     if (m_littleEndian)
     {

@@ -59,6 +59,9 @@
 #include "mle/DppActorGroupOutput.h"
 #include "mle/DppTblMgr.h"
 
+// The most templates that are named one after the other.
+#define MLE_DPP_MAX_TEMPLATE_DEPTH 100
+
 // Import Runtime Player header files.
 //#include "mle/actor.h"
 //#include "mle/actorclass.h"
@@ -95,10 +98,18 @@ MleDppActor::writeContents(MleDppActorGroupOutput *out)
 	// Look for an actor template.
 	MleDwpFinder tmplFinder(MleDwpActorTemplate::typeId,className);
 	MleDwpItem *tmpl;
-	while ( tmpl = tmplFinder.find(root) )
+	// A template that names itself, or templates that name each other, are
+	// not a chain: give up at a depth that no workprint needs.
+	int depth = 0;
+	while ( (tmpl = tmplFinder.find(root)) && ++depth <= MLE_DPP_MAX_TEMPLATE_DEPTH )
 	{
 		className = ((MleDwpActorTemplate *)tmpl)->getActorClass();
 		tmplFinder.setName(className);
+	}
+	if ( depth > MLE_DPP_MAX_TEMPLATE_DEPTH )
+	{
+		fprintf(stderr,"error: Actor %s has actor templates that name each other.\n",getName());
+		return 1;
 	}
 
 	int actorClassNumber = out->m_table->actorClassRuntimeName(className); 
@@ -172,7 +183,8 @@ MleDppActor::write(MleDppActorGroupOutput *out)
 	// Look for an actor template.
 	MleDwpFinder tmplFinder(MleDwpActorTemplate::typeId,getActorClass());
 	MleDwpItem *tmpl;
-	while ( tmpl = tmplFinder.find(root) )
+	int depth = 0;
+	while ( (tmpl = tmplFinder.find(root)) && ++depth <= MLE_DPP_MAX_TEMPLATE_DEPTH )
 	{
 		// Got one, iterate over the subitems.
 		MleDwpItem *child = tmpl->getFirstChild();

@@ -46,7 +46,6 @@
 #include <string.h>
 
 // Include Magic Lantern header files.
-#include "mle/mlUnique.h"
 #include "mle/mlErrno.h"
 #include "mle/mlMalloc.h"
 #include "mle/mlAssert.h"
@@ -107,9 +106,117 @@ MleDppTblMgr::MleDppTblMgr()
 }
 
 
+// The tables are sorted and the entries that are the same are left out by
+// moving the entries to keep to the front. The ones that are left out are not
+// lost, so that the destructor frees all of them.
+static void swapItems(TblMgrItems *table, int to, int from)
+{
+    void *item = table->items[to];
+    table->items[to] = table->items[from];
+    table->items[from] = item;
+}
+
+// Leave out the entries of a table that have the same name as an earlier entry,
+// and keep the order of the others (the order of the sets is the order in the
+// workprint). Unlike mlUnique, the entries that are left out are moved after the
+// last one, and not lost, so that the destructor frees all of them.
+static int uniqueItems(TblMgrItems *table, int (*compare)(const void *, const void *))
+{
+    int n = table->used;
+    for ( int i = 0; i < n-1 ; i++ )
+    {
+        for ( int j = i+1 ; j < n ; )
+        {
+            if ( compare(&table->items[i], &table->items[j]) == 0 )
+            {
+                void *dropped = table->items[j];
+                memmove(&table->items[j], &table->items[j+1], (n-(j+1))*sizeof(void *));
+                table->items[n-1] = dropped;
+                n--;
+            } else {
+                j++;
+            }
+        }
+    }
+    return n;
+}
+
+// Free a table of strings that the table owns.
+static void freeStrings(TblMgrItems *table)
+{
+    for ( int i = 0; i < table->allocated; i++ )
+        mlFree(table->items[i]);
+    mlFree(table->items);
+    table->items = NULL;
+    table->used = table->allocated = 0;
+}
+
+// Free a table of structures. The fields of the structure that are owned by
+// the table are freed by the function that is given, the others point to the
+// items of the workprint.
+static void freeStructs(TblMgrItems *table, void (*freeFields)(void *))
+{
+    for ( int i = 0; i < table->allocated; i++ )
+    {
+        if ( freeFields != NULL )
+            freeFields(table->items[i]);
+        mlFree(table->items[i]);
+    }
+    mlFree(table->items);
+    table->items = NULL;
+    table->used = table->allocated = 0;
+}
+
+static void freeActorClass(void *p)
+{
+    ActorClassTableItem *item = (ActorClassTableItem *)p;
+    mlFree(item->name); mlFree(item->headerFile); mlFree(item->package);
+}
+
+static void freeSetClass(void *p)
+{
+    SetClassTableItem *item = (SetClassTableItem *)p;
+    mlFree(item->name); mlFree(item->headerFile); mlFree(item->package);
+}
+
+// The name of the others is the name of an item of the workprint.
+static void freeRoleClass(void *p)
+{
+    RoleClassTableItem *item = (RoleClassTableItem *)p;
+    mlFree(item->headerFile); mlFree(item->package);
+}
+
+static void freeGroupClass(void *p)
+{
+    GroupClassTableItem *item = (GroupClassTableItem *)p;
+    mlFree(item->headerFile); mlFree(item->package);
+}
+
+static void freeSceneClass(void *p)
+{
+    SceneClassTableItem *item = (SceneClassTableItem *)p;
+    mlFree(item->headerFile); mlFree(item->package);
+}
+
+static void freeMediaRefClass(void *p)
+{
+    MediaRefClassTableItem *item = (MediaRefClassTableItem *)p;
+    mlFree(item->headerFile); mlFree(item->package);
+}
+
 MleDppTblMgr::~MleDppTblMgr(void)
 {
-    // Do nothing extra.
+    delete m_discriminator;
+    freeStructs(&m_actorClassTable,freeActorClass);
+    freeStructs(&m_roleClassTable,freeRoleClass);
+    freeStructs(&m_setClassTable,freeSetClass);
+    freeStrings(&m_actorPropTable);
+    freeStrings(&m_setPropTable);
+    freeStructs(&m_setTable,NULL);
+    freeStructs(&m_groupClassTable,freeGroupClass);
+    freeStructs(&m_groupInstanceTable,NULL);
+    freeStructs(&m_sceneClassTable,freeSceneClass);
+    freeStructs(&m_mediarefTable,freeMediaRefClass);
 }
 
 
@@ -124,12 +231,15 @@ void MleDppTblMgr::saveString(
         if ( strTable->allocated == 0 )
         {
             strTable->allocated = ALLOC_INC;
-            strTable->items = (void **)mlMalloc(strTable->allocated*sizeof(char *));
+            strTable->items = (void **)mlCalloc(strTable->allocated,sizeof(char *));
         } else
         {
             strTable->allocated += ALLOC_INC;
             strTable->items = (void **)mlRealloc((void *)strTable->items,
                 strTable->allocated*sizeof(char *));
+            // The new slots are empty, so that the destructor can free them.
+            memset((void *)(strTable->items + strTable->allocated - ALLOC_INC),0,
+                ALLOC_INC*sizeof(char *));
         }
     }
     strTable->items[strTable->used++] = (void *)pstr;
@@ -156,7 +266,7 @@ void MleDppTblMgr::saveActorClass(
             for (i = 0; i < ALLOC_INC; i++)
             {
                 actorTable->items[i] =
-                    (void *)mlMalloc(sizeof(ActorClassTableItem));
+                    (void *)mlCalloc(1,sizeof(ActorClassTableItem));
             }
         } else
         {
@@ -167,7 +277,7 @@ void MleDppTblMgr::saveActorClass(
             for (i = ALLOC_INC; i > 0; i--)
             {
                 actorTable->items[actorTable->allocated - i] =
-                    (void *)mlMalloc(sizeof(ActorClassTableItem));
+                    (void *)mlCalloc(1,sizeof(ActorClassTableItem));
             }
         }
     }
@@ -199,7 +309,7 @@ void MleDppTblMgr::saveRoleClass(
             for (i = 0; i < ALLOC_INC; i++)
             {
                 roleTable->items[i] =
-                    (void *)mlMalloc(sizeof(RoleClassTableItem));
+                    (void *)mlCalloc(1,sizeof(RoleClassTableItem));
             }
         } else
         {
@@ -210,7 +320,7 @@ void MleDppTblMgr::saveRoleClass(
             for (i = ALLOC_INC; i > 0; i--)
             {
                 roleTable->items[roleTable->allocated - i] =
-                    (void *)mlMalloc(sizeof(RoleClassTableItem));
+                    (void *)mlCalloc(1,sizeof(RoleClassTableItem));
             }
         }
     }
@@ -241,7 +351,7 @@ void MleDppTblMgr::saveGroupClass(
             for (i = 0; i < ALLOC_INC; i++)
             {
                 groupTable->items[i] =
-                    (void *)mlMalloc(sizeof(GroupClassTableItem));
+                    (void *)mlCalloc(1,sizeof(GroupClassTableItem));
             }
         } else
         {
@@ -252,7 +362,7 @@ void MleDppTblMgr::saveGroupClass(
             for (i = ALLOC_INC; i > 0; i--)
             {
                 groupTable->items[groupTable->allocated - i] =
-                    (void *)mlMalloc(sizeof(GroupClassTableItem));
+                    (void *)mlCalloc(1,sizeof(GroupClassTableItem));
             }
         }
     }
@@ -281,7 +391,7 @@ void MleDppTblMgr::saveGroupInstance(
             for (i = 0; i < ALLOC_INC; i++)
             {
                 groupTable->items[i] =
-                    (void *)mlMalloc(sizeof(GroupInstanceTableItem));
+                    (void *)mlCalloc(1,sizeof(GroupInstanceTableItem));
             }
         } else
         {
@@ -292,7 +402,7 @@ void MleDppTblMgr::saveGroupInstance(
             for (i = ALLOC_INC; i > 0; i--)
             {
                 groupTable->items[groupTable->allocated - i] =
-                    (void *)mlMalloc(sizeof(GroupInstanceTableItem));
+                    (void *)mlCalloc(1,sizeof(GroupInstanceTableItem));
             }
         }
     }
@@ -322,7 +432,7 @@ void MleDppTblMgr::saveSceneClass(
             for (i = 0; i < ALLOC_INC; i++)
             {
                 sceneTable->items[i] =
-                    (void *)mlMalloc(sizeof(SceneClassTableItem));
+                    (void *)mlCalloc(1,sizeof(SceneClassTableItem));
             }
         } else
         {
@@ -333,7 +443,7 @@ void MleDppTblMgr::saveSceneClass(
             for (i = ALLOC_INC; i > 0; i--)
             {
                 sceneTable->items[sceneTable->allocated - i] =
-                    (void *)mlMalloc(sizeof(SceneClassTableItem));
+                    (void *)mlCalloc(1,sizeof(SceneClassTableItem));
             }
         }
     }
@@ -364,7 +474,7 @@ void MleDppTblMgr::saveSet(
             for (i = 0; i < ALLOC_INC; i++)
             {
                 setTable->items[i] =
-                    (void *)mlMalloc(sizeof(SetTableItem));
+                    (void *)mlCalloc(1,sizeof(SetTableItem));
             }
         } else
         {
@@ -375,7 +485,7 @@ void MleDppTblMgr::saveSet(
             for (i = ALLOC_INC; i > 0; i--)
             {
                 setTable->items[setTable->allocated - i] =
-                    (void *)mlMalloc(sizeof(SetTableItem));
+                    (void *)mlCalloc(1,sizeof(SetTableItem));
             }
         }
     }
@@ -407,7 +517,7 @@ void MleDppTblMgr::saveSetClass(
             for (i = 0; i < ALLOC_INC; i++)
             {
                 setTable->items[i] =
-                    (void *)mlMalloc(sizeof(SetClassTableItem));
+                    (void *)mlCalloc(1,sizeof(SetClassTableItem));
             }
         } else
         {
@@ -418,7 +528,7 @@ void MleDppTblMgr::saveSetClass(
             for (i = ALLOC_INC; i > 0; i--)
             {
                 setTable->items[setTable->allocated - i] =
-                    (void *)mlMalloc(sizeof(SetClassTableItem));
+                    (void *)mlCalloc(1,sizeof(SetClassTableItem));
             }
         }
     }
@@ -451,7 +561,7 @@ void MleDppTblMgr::saveMediaRefClass(
             for (i = 0; i < ALLOC_INC; i++)
             {
                 mrefTable->items[i] =
-                    (void *)mlMalloc(sizeof(MediaRefClassTableItem));
+                    (void *)mlCalloc(1,sizeof(MediaRefClassTableItem));
             }
         } else
         {
@@ -462,7 +572,7 @@ void MleDppTblMgr::saveMediaRefClass(
             for (i = ALLOC_INC; i > 0; i--)
             {
                 mrefTable->items[mrefTable->allocated - i] =
-                    (void *)mlMalloc(sizeof(MediaRefClassTableItem));
+                    (void *)mlCalloc(1,sizeof(MediaRefClassTableItem));
             }
         }
     }
@@ -576,8 +686,18 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
                 MleDwpActorTemplate::typeId,
                 actor[i]->getActorClass());
       MleDwpActorTemplate *tmpl = NULL;
+      // A template that names itself, or templates that name each other, are
+      // not a chain: give up at a depth that no workprint needs.
+      int templateDepth = 0;
       while ( tmplFinder.find(root) )
       {
+        if ( ++templateDepth > 100 )
+        {
+          fprintf(stderr,"error: Actor %s has actor templates that name each other.\n",
+            actor[i]->getName());
+          status = FALSE;
+          break;
+        }
         tmpl = (MleDwpActorTemplate *)tmplFinder.getItem();
         tmplFinder.setName(tmpl->getActorClass());
       }
@@ -601,6 +721,7 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
       //   which may be hiding behind one or more templates.
       MleDwpItem *propCont = actor[i];
       const char *actorClassName = actor[i]->getActorClass();
+      int propDepth = 0;
       do
       {
         // Find all subordinate properties.
@@ -643,9 +764,12 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
         }
         
         // Look for a template.
-        MleDwpFinder tmplFinder(MleDwpActorTemplate::typeId);
-        propCont = (MleDwpItem *)tmplFinder.find(root);
-      } while ( propCont );
+        // The template of the class, which names another class.
+        MleDwpFinder classFinder(MleDwpActorTemplate::typeId,(char *)actorClassName);
+        propCont = (MleDwpItem *)classFinder.find(root);
+        if ( propCont )
+          actorClassName = ((MleDwpActorTemplate *)propCont)->getActorClass();
+      } while ( propCont && ++propDepth <= 100 );
     }
     
     // Iterate through the actor class dictionary.
@@ -739,6 +863,10 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
       
       actorClassDictIter.next();
     }
+
+    // The dictionary owns the dictionaries of the properties of each class.
+    for (MleDwpDictIter freeIter(actorClassDict); freeIter.getKey(); freeIter.next())
+      delete (MleDwpStrKeyDict *)freeIter.getValue();
     
     // RTH shouldn't need to uniquify these any more
     // MSM however, they still need to be alphabetized in alphanumeric order
@@ -754,7 +882,7 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
           if (strcmp(((ActorClassTableItem *)m_actorClassTable.items[i])->name,
                      ((ActorClassTableItem *)m_actorClassTable.items[j])->name) != 0)
           {
-              m_actorClassTable.items[++j] = m_actorClassTable.items[i];
+              swapItems(&m_actorClassTable,++j,i);
           }
         }
         m_actorClassTable.used = j+1;
@@ -763,7 +891,7 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
         {
             if ( strcmp((char *)m_actorPropTable.items[i],
                         (char *)m_actorPropTable.items[j]) != 0 ) {
-                m_actorPropTable.items[++j] = m_actorPropTable.items[i];
+                swapItems(&m_actorPropTable,++j,i);
             }
         }
         m_actorPropTable.used = j+1;
@@ -850,6 +978,12 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
               //   this case, we need to avoid declaring a creation function.
               if ( className && strcmp(className,"NULL") != 0 )
                   saveRoleClass((char *)className,headerFile,package,&m_roleClassTable);
+              else
+              {
+                  // Not saved, so not owned by the table.
+                  mlFree(headerFile);
+                  mlFree(package);
+              }
           }
       }
       
@@ -865,7 +999,7 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
             if ( strcmp(((RoleClassTableItem *)m_roleClassTable.items[i])->name,
                 ((RoleClassTableItem *)m_roleClassTable.items[j])->name) != 0 )
             {
-                m_roleClassTable.items[++j] = m_roleClassTable.items[i];
+                swapItems(&m_roleClassTable,++j,i);
             }
         }
         m_roleClassTable.used = j+1;
@@ -954,8 +1088,7 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
     
     if ( m_setTable.used > 0 )
     {
-        m_setTable.used = mlUnique((void *)m_setTable.items, m_setTable.used,
-            sizeof(SetTableItem *), SetNameCompare);
+        m_setTable.used = uniqueItems(&m_setTable, SetNameCompare);
     
 #if 0
         // Don't sort the set. The order of the set in the DWP is important.
@@ -967,7 +1100,7 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
             if ( strcmp(((SetTableItem *)m_setTable.items[i])->name,
                 ((SetTableItem *)m_setTable.items[j])->name) != 0 )
             {
-              m_setTable.items[++j] = m_setTable.items[i];
+              swapItems(&m_setTable,++j,i);
             }
         }
         m_setTable.used = j+1;
@@ -1069,6 +1202,10 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
       
       setClassDictIter.next();
     }
+
+    // The dictionary owns the dictionaries of the properties of each class.
+    for (MleDwpDictIter freeIter(setClassDict); freeIter.getKey(); freeIter.next())
+      delete (MleDwpStrKeyDict *)freeIter.getValue();
     
     if (m_setPropTable.used > 0)
     {
@@ -1082,7 +1219,7 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
             if (strcmp(((SetClassTableItem *)m_setClassTable.items[i])->name,
                        ((SetClassTableItem *)m_setClassTable.items[j])->name) != 0)
             {
-                m_setClassTable.items[++j] = m_setClassTable.items[i];
+                swapItems(&m_setClassTable,++j,i);
             }
         }
         m_setClassTable.used = j+1;
@@ -1091,7 +1228,7 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
         {
             if ( strcmp((char *)m_setPropTable.items[i],
                         (char *)m_setPropTable.items[j]) != 0 ) {
-                m_setPropTable.items[++j] = m_setPropTable.items[i];
+                swapItems(&m_setPropTable,++j,i);
             }
         }
         m_setPropTable.used = j+1;
@@ -1154,7 +1291,7 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
             if ( strcmp(((MediaRefClassTableItem *)m_mediarefTable.items[i])->name,
                         ((MediaRefClassTableItem *)m_mediarefTable.items[j])->name) != 0 )
             {
-                m_mediarefTable.items[++j] = m_mediarefTable.items[i];
+                swapItems(&m_mediarefTable,++j,i);
             }
         }
         m_mediarefTable.used = j+1;
@@ -1231,7 +1368,7 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
             if ( strcmp(((GroupClassTableItem *)m_groupClassTable.items[i])->name,
                         ((GroupClassTableItem *)m_groupClassTable.items[j])->name) != 0 )
           {
-              m_groupClassTable.items[++j] = m_groupClassTable.items[i];
+              swapItems(&m_groupClassTable,++j,i);
           }
         }
         m_groupClassTable.used = j+1;
@@ -1318,7 +1455,7 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
             if ( strcmp(((SceneClassTableItem *)m_sceneClassTable.items[i])->name,
                         ((SceneClassTableItem *)m_sceneClassTable.items[j])->name) != 0 )
             {
-                m_sceneClassTable.items[++j] = m_sceneClassTable.items[i];
+                swapItems(&m_sceneClassTable,++j,i);
             }
         }
         m_sceneClassTable.used = j+1;
@@ -1752,24 +1889,23 @@ MlBoolean MleDppTblMgr::setDiscriminators(MleDwpItem *tree, char *tags)
     /* Declare local variables. */
     char *processTags;
     char *tag,*nextTag;
-    MleDwpTagAllDiscriminator *newDiscriminator = new MleDwpTagAllDiscriminator;
-
     if (! tags)
     {
         if (m_discriminator)
         {
             tree->setDiscriminator(NULL);
             delete m_discriminator;
+            m_discriminator = NULL;
         }
         return TRUE;
-    } else
-    {
-#if defined(_WINDOWS)
-        processTags = _strdup(tags);
-#else
-        processTags = strdup(tags);
-#endif
     }
+
+    MleDwpTagAllDiscriminator *newDiscriminator = new MleDwpTagAllDiscriminator;
+#if defined(_WINDOWS)
+    processTags = _strdup(tags);
+#else
+    processTags = strdup(tags);
+#endif
 
     // Remove old discriminator.
     if (m_discriminator)

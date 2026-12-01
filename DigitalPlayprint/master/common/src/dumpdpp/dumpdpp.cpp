@@ -242,8 +242,10 @@ static int dumpHeader(void *clientdata, void *calldata)
 
 	fprintf(stdout,"\t%s: %d\n","Version", header->m_version);
 
-	char *datestamp = ctime((time_t *)&header->m_date);
-	fprintf(stdout,"\t%s: %s\n","Creation Date", datestamp);
+	// The date is 32 bits in the file, and a time_t is not.
+	time_t date = (time_t)header->m_date;
+	char *datestamp = ctime(&date);
+	fprintf(stdout,"\t%s: %s\n","Creation Date", datestamp != NULL ? datestamp : "(unknown)\n");
 
 	return TRUE;
 }

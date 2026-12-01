@@ -1,0 +1,92 @@
+name: Sanitizers (Ubuntu 24.04)
+
+# Build the libraries, the tools and the unit tests with AddressSanitizer and
+# UndefinedBehaviorSanitizer, and run the whole suite (and the fuzz replay)
+# under them, after the Ubuntu build has completed successfully. Any memory
+# error, leak or undefined behavior fails the job.
+#
+# The tools that the tests run are checked for memory errors and undefined
+# behavior, but not for leaks at exit (the tests set detect_leaks=0 for them);
+# the libraries are checked for leaks in the process of the tests.
+on:
+  workflow_run:
+    workflows: [ "Continuous Integration Build (Ubuntu 24.04)" ]
+    types: [ completed ]
+    branches: [ main, master ]
+  workflow_dispatch:  # Allow manual triggers
+
+env:
+  MLE_ROOT: ${{ github.workspace }}/MagicLantern
+  SANITIZE: -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer
+
+jobs:
+  sanitizers:
+    name: Ubuntu 24.04 ASan + UBSan
+    runs-on: ubuntu-24.04
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      # python3-dev and zlib1g-dev are needed by gendpp.
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake pkg-config python3-dev zlib1g-dev libgtest-dev
+
+      # The mle-core-dwp artifact has the mle-core-dwp, mle-core-math and
+      # mle-core-util libraries and headers. They are not built with the
+      # sanitizers.
+      - name: Download mle-core-dwp artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download \
+            --repo magic-lantern-studio/mle-core-dwp \
+            --name mle-core-dwp-ubuntu-24.04-Debug \
+            --dir "$MLE_ROOT"
+
+      # Debug libraries, so that assertions are on.
+      - name: Build and install the libraries with the sanitizers
+        run: |
+          set -e
+          for dir in DigitalPlayprint/lib/linux DigitalPlayprint/runtime/linux DigitalPlayprint/master/linux; do
+            build=build/$(echo "$dir" | tr / _)
+            cmake -S "$dir" -B "$build" -G "Unix Makefiles" \
+              -DCMAKE_BUILD_TYPE=Debug \
+              -DCMAKE_C_FLAGS="$SANITIZE" -DCMAKE_CXX_FLAGS="$SANITIZE" \
+              -DCMAKE_INSTALL_PREFIX="$MLE_ROOT" -DCMAKE_PREFIX_PATH="$MLE_ROOT"
+            cmake --build "$build" --parallel 4
+            cmake --install "$build"
+          done
+
+      - name: Build and install the tools with the sanitizers
+        run: |
+          set -e
+          for tool in gentables gengroup genmedia genscene genmakefile genant genppscript gendpp dumpgroup dumpmedia dumpscene dumpdpp; do
+            build=build/$tool
+            cmake -S DigitalPlayprint/master/linux/$tool -B "$build" -G "Unix Makefiles" \
+              -DCMAKE_BUILD_TYPE=Debug \
+              -DCMAKE_C_FLAGS="$SANITIZE" -DCMAKE_CXX_FLAGS="$SANITIZE" \
+              -DCMAKE_INSTALL_PREFIX="$MLE_ROOT" -DCMAKE_PREFIX_PATH="$MLE_ROOT"
+            cmake --build "$build" --parallel 4
+            cmake --install "$build"
+          done
+          chmod +x "$MLE_ROOT"/bin/* 2>/dev/null || true
+
+      - name: Build the unit tests and the fuzz target with the sanitizers
+        run: |
+          cmake -S DigitalPlayprint/test/linux/libDPP-test -B build/test -G "Unix Makefiles" \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_FLAGS="$SANITIZE" -DCMAKE_CXX_FLAGS="$SANITIZE" \
+            -DCMAKE_PREFIX_PATH="$MLE_ROOT"
+          cmake --build build/test --parallel 4
+
+      - name: Run the unit tests and the fuzz replay
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=0
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: ctest --test-dir build/test --output-on-failure

@@ -140,10 +140,45 @@ target_link_libraries(exampleProgram
   ${CMAKE_DL_LIBS}
   Threads::Threads)
 
+# The fuzz target for the readers of the playprint and of the chunk files, and
+# for the generators of the chunk files. With -DDPPTEST_LIBFUZZER=ON and clang
+# it is a libFuzzer fuzzer; otherwise it is built with a driver that replays the
+# files it is given (and can mutate them), and ctest replays the seeds in
+# fuzz/seeds (made by fuzz/seeds/mkseeds.sh) through it.
+option(DPPTEST_LIBFUZZER "Build fuzzDppInput with libFuzzer (needs clang)" OFF)
+add_executable(fuzzDppInput fuzz/fuzzDppInput.cxx)
+target_link_libraries(fuzzDppInput
+  ${DPP_LIBRARY}
+  ${PLAYPRINT_LIBRARY}
+  ${DPPGEN_LIBRARY}
+  ${DWP_LIBRARY}
+  ${MLMATH_LIBRARY}
+  ${MLUTIL_LIBRARY}
+  ${CMAKE_DL_LIBS})
+if (DPPTEST_LIBFUZZER)
+  if (NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    message(FATAL_ERROR "DPPTEST_LIBFUZZER needs clang (libFuzzer)")
+  endif()
+  target_compile_options(fuzzDppInput PRIVATE -fsanitize=fuzzer,address,undefined)
+  target_link_options(fuzzDppInput PRIVATE -fsanitize=fuzzer,address,undefined)
+else()
+  target_sources(fuzzDppInput PRIVATE fuzz/standaloneDriver.cxx)
+  enable_testing()
+  file(GLOB FUZZ_SEEDS ${CMAKE_CURRENT_SOURCE_DIR}/fuzz/seeds/*)
+  list(FILTER FUZZ_SEEDS EXCLUDE REGEX "\\.sh$")
+  list(SORT FUZZ_SEEDS)
+  add_test(NAME fuzz-replay COMMAND fuzzDppInput ${FUZZ_SEEDS})
+  add_test(NAME fuzz-mutate COMMAND fuzzDppInput -mutate=3000 -seed=1 ${FUZZ_SEEDS})
+  set_tests_properties(fuzz-replay fuzz-mutate PROPERTIES ENVIRONMENT
+    "MLE_ROOT=$ENV{MLE_ROOT};LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/fuzz/lsan.supp")
+endif()
+
 # Register each test with ctest, so a failure is reported for the test that
 # failed and tests can be selected with "ctest -R".
 include(GoogleTest)
 enable_testing()
 gtest_discover_tests(exampleProgram
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-  DISCOVERY_TIMEOUT 30)
+  DISCOVERY_TIMEOUT 30
+  PROPERTIES ENVIRONMENT
+    "LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/fuzz/lsan.supp")

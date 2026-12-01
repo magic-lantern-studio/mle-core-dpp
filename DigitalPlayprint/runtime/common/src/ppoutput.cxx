@@ -182,12 +182,19 @@ MlBoolean MleDppOutput::writeGroup(MleDppChunkTable *table, MlInt groupIndex)
     // Write out 'grp ' data.
     if (mlFWrite(resolvedChunk,size,1,m_fp) != 1)
 	{
+        mlFree((void *)resolvedChunk);
+        if (indices)
+            mlFree(indices);
+        delete groupChunk;
         mlSetErrno(MLE_DPP_ERR_CANNOTWRITE);
         return(FALSE);
     }
 
     //delete (unsigned char *) resolvedChunk;
 	mlFree((void *)resolvedChunk);
+    if (indices)
+        mlFree(indices);
+    delete groupChunk;
 
     /*
      * Update the Playprint table of content if needed. This places
@@ -238,7 +245,12 @@ MlBoolean MleDppOutput::writeScene(MleDppChunkTable *table, MlInt sceneIndex)
     MLE_WARN(mlDppCreateChunk(m_fp,&sceneInfo,0));
 
     // Write out 'scn ' data
-    if (mlFWrite(resolvedChunk,size,1,m_fp) != 1)
+    int written = mlFWrite(resolvedChunk,size,1,m_fp);
+
+    // The chunk is a new[] array that the caller owns.
+    delete [] (unsigned char *)resolvedChunk;
+    delete sceneChunk;
+    if (written != 1)
 	{
         mlSetErrno(MLE_DPP_ERR_CANNOTWRITE);
         return(FALSE);
@@ -439,6 +451,7 @@ MleDppOutput::writeSet(char *chunkFilename)
 
     if (mlFWrite(ppSetChunk, ppSetChunkLength, 1, m_fp) != 1)
 	{
+		delete [] ppSetChunk;
 		mlSetErrno(MLE_DPP_ERR_CANNOTWRITE);
 		return(FALSE);
     }

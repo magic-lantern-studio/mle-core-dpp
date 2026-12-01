@@ -82,6 +82,7 @@ class MleDppChunkTable
   public:
 
     MleDppChunkTable();
+    ~MleDppChunkTable();
 
     int getUsed()
 	{ return m_used; };

@@ -233,8 +233,8 @@ MleDppActorSet::write(MleDppActorGroupOutput *out)
 				registryPtr++;
 			}
 			out->m_actorCount += registryPtr - actorRegistry;
-			delete actorRegistry;
 		}
+		delete [] actorRegistry;
 	}
 	return 0;
 }

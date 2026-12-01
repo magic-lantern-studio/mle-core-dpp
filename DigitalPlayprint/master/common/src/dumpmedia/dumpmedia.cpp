@@ -199,8 +199,11 @@ int main(int argc,char *argv[])
                     "Chunk File ID",hdrData.m_id);
             fprintf(stdout,"%s: %d\n",
                     "Chunk File Version",hdrData.m_version);
+            // The time is 32 bits in the file, and a time_t is not.
+            time_t fileTime = (time_t)hdrData.m_time;
+            const char *timeText = ctime(&fileTime);
             fprintf(stdout,"%s: %s",
-                    "Chunk File Creation Date",ctime((time_t *)&hdrData.m_time));
+                    "Chunk File Creation Date",timeText != NULL ? timeText : "(unknown)\n");
             fprintf(stdout,"%s: %d\n",
                     "Chunk File CRC",hdrData.m_crc);
             fprintf(stdout,"\n");

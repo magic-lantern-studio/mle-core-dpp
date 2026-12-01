@@ -94,8 +94,11 @@ MleDppScene::write(MleDppSceneOutput *out)
 
     // Open output file
     char sceneChunkFile[FILENAME_MAX];
-    sprintf(sceneChunkFile, "%s.chk", getName());
-    out->openFile(sceneChunkFile);
+    snprintf(sceneChunkFile, sizeof(sceneChunkFile), "%s.chk", getName());
+    // Nothing can be written if the file is not open (a name that is not a
+    // name of a file, or a directory that is not there).
+    if (out->openFile(sceneChunkFile) != 0)
+        return 1;
 
     // Find all the groups and group references in this scene.
     MleDwpFinder groupFinder;

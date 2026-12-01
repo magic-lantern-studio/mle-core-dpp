@@ -83,6 +83,14 @@ MleDpp::~MleDpp(void)
     // Close file handle (there is none when the file could not be opened).
     if (m_fp)
         mlFClose(m_fp);
+
+    // Free the table of contents.
+    while (m_TOC)
+    {
+        MleDppTOC *next = m_TOC->m_next;
+        mlFree(m_TOC);
+        m_TOC = next;
+    }
 }
 
 

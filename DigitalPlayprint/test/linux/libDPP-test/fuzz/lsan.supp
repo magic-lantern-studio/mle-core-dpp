@@ -1,0 +1,5 @@
+# Known and open (DWP): a keyword that names a datatype (Vector2, ...) makes the
+# DSO loader call initClass() again, which makes another datatype object and
+# replaces the registered one. Eight bytes per read. mleDppInit() registers the
+# MediaRef datatype in the same way.
+leak:initClass

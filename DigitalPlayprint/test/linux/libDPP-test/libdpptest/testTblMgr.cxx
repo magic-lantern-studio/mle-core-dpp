@@ -94,6 +94,7 @@ class TblMgrTest : public ScratchFixture {
 
     void TearDown() override {
         delete m_tables;
+        delete m_root;
         delete m_in;
         ScratchFixture::TearDown();
     }
@@ -103,6 +104,8 @@ class TblMgrTest : public ScratchFixture {
         std::string path = scratchFile("t.dwp");
         ASSERT_TRUE(writeFile(path, text));
         delete m_tables;
+        delete m_root;
+        m_root = NULL;
         delete m_in;
         m_in = new MleDwpInput;
         ASSERT_EQ(m_in->openFile(path.c_str()), 0);
@@ -396,6 +399,36 @@ TEST_F(TblMgrTest, AGoodWorkprintHasNoErrors) {
     build(kWorkprint);
     EXPECT_EQ(::testing::internal::GetCapturedStderr(), "");
     EXPECT_TRUE(m_ok);
+}
+
+/*** Actor templates (found by the fuzzer: these were endless loops) ***/
+
+// An ActorTemplate in a workprint made the builder of the tables loop for
+// ever, as it looked for any template and not for the template of the class.
+TEST_F(TblMgrTest, AnActorTemplateIsFollowedToItsClass) {
+    ::testing::internal::CaptureStderr();
+    build("#DWP 1.0 ascii\n"
+          "( ActorDef Base ( HeaderFile b.h ) ( PropertyDef q int ) )\n"
+          "( ActorTemplate Tmpl Base ( Property q int 3 ) )\n"
+          "( Scene S MleScene ( HeaderFile s.h ) ( Group G MleGroup ( HeaderFile g.h )\n"
+          "  ( Actor x Tmpl ( Property q int 1 ) ) ) )\n", NULL, false);
+    ::testing::internal::GetCapturedStderr();
+    EXPECT_GE(m_tables->getActorClassTableSize(), 1);
+}
+
+// Templates that name each other (or one that names itself) are not a chain.
+TEST_F(TblMgrTest, ActorTemplatesThatNameEachOtherAreAnError) {
+    for (const char *templates : { "( ActorTemplate A B ) ( ActorTemplate B A )",
+                                   "( ActorTemplate A A )" }) {
+        SCOPED_TRACE(templates);
+        ::testing::internal::CaptureStderr();
+        build(std::string("#DWP 1.0 ascii\n") + templates + "\n"
+              "( Scene S MleScene ( HeaderFile s.h ) ( Group G MleGroup ( HeaderFile g.h )\n"
+              "  ( Actor x A ( Property q int 1 ) ) ) )\n", NULL, false);
+        std::string warnings = ::testing::internal::GetCapturedStderr();
+        EXPECT_FALSE(m_ok);
+        EXPECT_NE(warnings.find("name each other"), std::string::npos) << warnings;
+    }
 }
 
 /*** The tools stop on a workprint that cannot be mastered ***/
