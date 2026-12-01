@@ -1,5 +1,10 @@
 #DWP 1.0 ascii
 #( Include $MLE_WORKPRINTS/MleIv3dSet.wpf )
+( SetDef CubeSet
+  ( HeaderFile sets/CubeSet.h )
+  ( PropertyDef position MlVector2 )
+  ( PropertyDef size MlVector2 )
+)
 ( Stage MyStage CubeStage
   ( Set 3dSet CubeSet
     ( Property position MlVector2 0.0 0.0 )

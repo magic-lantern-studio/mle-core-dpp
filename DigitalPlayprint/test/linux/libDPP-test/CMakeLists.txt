@@ -113,7 +113,8 @@ add_library(dpptest SHARED
   libdpptest/testGenPpscript.cxx
   libdpptest/testTitleAnt.cxx
   libdpptest/testGroupOutput.cxx
-  libdpptest/testGenAnt.cxx)
+  libdpptest/testGenAnt.cxx
+  libdpptest/testTblMgr.cxx)
 target_include_directories(dpptest PRIVATE
   $<TARGET_PROPERTY:GTest::gtest,INTERFACE_INCLUDE_DIRECTORIES>)
 

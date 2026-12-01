@@ -536,6 +536,9 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
     MleDwpMediaRef **mediarefClassItems;
     char buf[128];
     int numItems,i,j;
+    // Set to FALSE for a workprint that cannot be mastered: the tables are
+    // still built, so that nothing that uses them can read past them.
+    MlBoolean status = TRUE;
     
     // PROCESS ACTOR CLASS and PROPERTY TABLES
     
@@ -623,6 +626,7 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
                 {
                   // Complain.
                   //   XXX use real error reporting.
+                  status = FALSE;
                   fprintf(stderr,"actor class %s property %s inconsistently used as %s and %s.\n",
                       actor[i]->getActorClass(),
                       currentProp->getName(),
@@ -686,8 +690,9 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
       
       if ( actorDef == NULL )
       {
-        fprintf(stderr,"warning: ActorDef for %p not found.\n",
-          actorClassDictIter.getKey());
+        fprintf(stderr,"error: ActorDef for %s not found.\n",
+          (char *)actorClassDictIter.getKey());
+        status = FALSE;
       } else
       {
         // Find the associated header file for this actor class.
@@ -771,6 +776,7 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
     roleClassFinder.find(root);
     roleClassItems = (MleDwpRoleBinding **)roleClassFinder.getItems();
     numItems = roleClassFinder.getNumItems();
+    int numRoleBindings = numItems;
     
     //
     // This error checking assumes that a Digital Workprint will
@@ -800,8 +806,14 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
           char *package = NULL;
           
           if ( roleDef == NULL )
-              fprintf(stderr,"warning: RoleDef for %s not found.\n", className);
-          else
+          {
+              // The NULL binding needs no RoleDef (see below).
+              if ( strcmp(className,"NULL") != 0 )
+              {
+                  fprintf(stderr,"error: RoleDef for %s not found.\n", className);
+                  status = FALSE;
+              }
+          } else
           {
               // Find the associated header file for this role class.
               MleDwpFinder headerFileFinder(MleDwpHeaderFile::typeId);
@@ -840,18 +852,23 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
           }
       }
       
-      qsort((void *)m_roleClassTable.items,m_roleClassTable.used,
-        sizeof(char *),RoleClassCompare);
-      
-      for ( i = 1, j = 0 ; i < m_roleClassTable.used ; i++ )
+      // There may be no Role class (a Role that has no RoleDef, or only the
+      // NULL binding): an empty table has nothing to sort or to make unique.
+      if (m_roleClassTable.used > 0)
       {
-          if ( strcmp(((RoleClassTableItem *)m_roleClassTable.items[i])->name,
-              ((RoleClassTableItem *)m_roleClassTable.items[j])->name) != 0 )
-          {
-              m_roleClassTable.items[++j] = m_roleClassTable.items[i];
-          }
+        qsort((void *)m_roleClassTable.items,m_roleClassTable.used,
+          sizeof(char *),RoleClassCompare);
+      
+        for ( i = 1, j = 0 ; i < m_roleClassTable.used ; i++ )
+        {
+            if ( strcmp(((RoleClassTableItem *)m_roleClassTable.items[i])->name,
+                ((RoleClassTableItem *)m_roleClassTable.items[j])->name) != 0 )
+            {
+                m_roleClassTable.items[++j] = m_roleClassTable.items[i];
+            }
+        }
+        m_roleClassTable.used = j+1;
       }
-      m_roleClassTable.used = j+1;
       
     }
     
@@ -918,6 +935,7 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
             {
                 // Complain.
                 //   XXX use real error reporting.
+                status = FALSE;
                 fprintf(stderr,"set class %s property %s inconsistently used as %s and %s.\n",
                     set[i]->getType(),
                     currentProp->getName(),
@@ -955,6 +973,19 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
 #endif /* 0 */
     }
     
+    // Every Role binding names a Set that is in the workprint.
+    for ( i = 0; i < numRoleBindings; i++ )
+    {
+        const char *setName = roleClassItems[i]->getSet();
+        if ( setName != NULL &&
+             mapSetToIndex(setName,&m_setTable) == MLE_DPP_BADTBL_INDEX )
+        {
+            fprintf(stderr,"error: the Role %s is bound to the Set %s, which is not in the workprint.\n",
+                roleClassItems[i]->getName(),setName);
+            status = FALSE;
+        }
+    }
+
     // Iterate through the set class dictionary.
     MleDwpDictIter setClassDictIter(setClassDict);
     while ( setClassDictIter.getKey() )
@@ -992,8 +1023,11 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
       char *package = NULL;
       
       if ( setDef == NULL )
-        fprintf(stderr,"warning: SetDef for %p not found.\n",
-            setClassDictIter.getKey());
+      {
+        fprintf(stderr,"error: SetDef for %s not found.\n",
+            (char *)setClassDictIter.getKey());
+        status = FALSE;
+      }
       else
       {
         // Find the associated header file for this set class.
@@ -1274,7 +1308,7 @@ MlBoolean MleDppTblMgr::buildIndexTables(MleDwpItem *root)
         m_sceneClassTable.used = j+1;
     }
 
-    return TRUE;
+    return status;
 }
 
 

@@ -164,7 +164,13 @@ MleDppSceneOutput::init(
     // Build the tables to process.
     m_table = new MleDppTblMgr; 
     m_table->setDiscriminators(m_root, tags);
-    m_table->buildIndexTables(m_root);
+    // A workprint that cannot be mastered (the tables say why) is not used.
+    if (! m_table->buildIndexTables(m_root))
+    {
+        delete m_table;
+        m_table = NULL;
+        return FALSE;
+    }
 
     // Calculate the date time stamp.
     time_t now;
