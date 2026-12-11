@@ -82,6 +82,14 @@ bool exists(const std::string &path) { return access(path.c_str(), F_OK) == 0; }
 
 } // anonymous namespace
 
+// GTEST_SKIP returns from the function that it is in, so it skips the test
+// only in the body of the test: a macro, not a function that the test calls.
+#define NEED_TOOL(tool) \
+    do { \
+        if (toolPath(tool).empty()) \
+            GTEST_SKIP() << (tool) << " is not installed"; \
+    } while (0)
+
 class GenCodeTest : public ScratchFixture {
   protected:
     void SetUp() override {
@@ -105,24 +113,19 @@ class GenCodeTest : public ScratchFixture {
         EXPECT_EQ(maskDate(made), golden);
         EXPECT_NE(made.find("Date: "), std::string::npos) << "the file has a date";
     }
-
-    void needTool(const char *tool) {
-        if (toolPath(tool).empty())
-            GTEST_SKIP() << tool << " is not installed";
-    }
 };
 
 /*** gentables ***/
 
 TEST_F(GenCodeTest, GentablesWritesTheTablesInCpp) {
-    needTool("gentables");
+    NEED_TOOL("gentables");
     ToolResult r = run("gentables", { "rehearsal", kWorkprint });
     ASSERT_EQ(r.status, 0) << r.output;
     expectGolden("mltables.cxx");
 }
 
 TEST_F(GenCodeTest, GentablesWritesTheTablesInJava) {
-    needTool("gentables");
+    NEED_TOOL("gentables");
     ToolResult r = run("gentables", { "-j", "com.ex", "rehearsal", kWorkprint });
     ASSERT_EQ(r.status, 0) << r.output;
     expectGolden("MleRuntimeTables.java");
@@ -130,7 +133,7 @@ TEST_F(GenCodeTest, GentablesWritesTheTablesInJava) {
 }
 
 TEST_F(GenCodeTest, GentablesWritesToTheDirectoryOfTheOption) {
-    needTool("gentables");
+    NEED_TOOL("gentables");
     ASSERT_EQ(mkdir(scratchFile("out").c_str(), 0755), 0);
     ToolResult r = run("gentables", { "-d", "out", "rehearsal", kWorkprint });
     ASSERT_EQ(r.status, 0) << r.output;
@@ -139,7 +142,7 @@ TEST_F(GenCodeTest, GentablesWritesToTheDirectoryOfTheOption) {
 }
 
 TEST_F(GenCodeTest, GentablesFailsWithADirectoryThatDoesNotExist) {
-    needTool("gentables");
+    NEED_TOOL("gentables");
     ToolResult r = run("gentables", { "-d", "no-such-dir", "rehearsal", kWorkprint });
     EXPECT_EQ(r.status, 1) << r.output;
     EXPECT_NE(r.output.find("mltables.cxx"), std::string::npos) << r.output;
@@ -147,7 +150,7 @@ TEST_F(GenCodeTest, GentablesFailsWithADirectoryThatDoesNotExist) {
 }
 
 TEST_F(GenCodeTest, GentablesFailsWithADirectoryThatCannotBeWritten) {
-    needTool("gentables");
+    NEED_TOOL("gentables");
     if (geteuid() == 0)
         GTEST_SKIP() << "root can write to any directory";
     ASSERT_EQ(mkdir(scratchFile("ro").c_str(), 0555), 0);
@@ -158,7 +161,7 @@ TEST_F(GenCodeTest, GentablesFailsWithADirectoryThatCannotBeWritten) {
 }
 
 TEST_F(GenCodeTest, GentablesFailsWithATemplateThatIsNotFound) {
-    needTool("gentables");
+    NEED_TOOL("gentables");
     if (access("/usr/bin/env", X_OK) != 0)
         GTEST_SKIP() << "env is not installed";
     struct { std::vector<std::string> args; const char *tmpl; const char *file; } rows[] = {
@@ -177,7 +180,7 @@ TEST_F(GenCodeTest, GentablesFailsWithATemplateThatIsNotFound) {
 }
 
 TEST_F(GenCodeTest, GentablesChecksItsArguments) {
-    needTool("gentables");
+    NEED_TOOL("gentables");
     ToolResult none = run("gentables", {});
     EXPECT_EQ(none.status, 1);
     EXPECT_NE(none.output.find("Syntax:"), std::string::npos) << none.output;
@@ -213,8 +216,8 @@ TEST_F(GenCodeTest, TheToolsFailWithADirectoryThatDoesNotExist) {
 /*** The generated headers and classes compile ***/
 
 TEST_F(GenCodeTest, TheCppIdHeadersAreGoldenAndCompile) {
-    needTool("gengroup");
-    needTool("genscene");
+    NEED_TOOL("gengroup");
+    NEED_TOOL("genscene");
     ASSERT_EQ(run("gengroup", { "-b", "rehearsal", kWorkprint, "a.h", "g.h" }).status, 0);
     ASSERT_EQ(run("genscene", { "-b", "rehearsal", kWorkprint, "s.h" }).status, 0);
     for (const char *name : { "a.h", "g.h", "s.h" }) {
@@ -227,8 +230,8 @@ TEST_F(GenCodeTest, TheCppIdHeadersAreGoldenAndCompile) {
 }
 
 TEST_F(GenCodeTest, TheJavaIdClassesAreGoldenAndCompile) {
-    needTool("gengroup");
-    needTool("genscene");
+    NEED_TOOL("gengroup");
+    NEED_TOOL("genscene");
     ASSERT_EQ(run("gengroup", { "-b", "-j", "com.ex", "rehearsal", kWorkprint, "ActorID.java", "GroupID.java" }).status, 0);
     ASSERT_EQ(run("genscene", { "-b", "-j", "com.ex", "rehearsal", kWorkprint, "SceneID.java" }).status, 0);
     for (const char *name : { "ActorID.java", "GroupID.java", "SceneID.java" })
@@ -244,14 +247,14 @@ TEST_F(GenCodeTest, TheJavaIdClassesAreGoldenAndCompile) {
 /*** genmakefile and genant ***/
 
 TEST_F(GenCodeTest, GenmakefileWritesTheGoldenMakefile) {
-    needTool("genmakefile");
+    NEED_TOOL("genmakefile");
     ToolResult r = run("genmakefile", { kWorkprint });
     ASSERT_EQ(r.status, 0) << r.output;
     expectGolden("Makefile.target");
 }
 
 TEST_F(GenCodeTest, GenantWritesTheGoldenBuildFile) {
-    needTool("genant");
+    NEED_TOOL("genant");
     ToolResult r = run("genant", { kWorkprint });
     ASSERT_EQ(r.status, 0) << r.output;
     expectGolden("build.target.xml");
