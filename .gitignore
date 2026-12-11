@@ -46,3 +46,8 @@ DigitalPlayprint/master/linux/genmedia/src/genmedia
 DigitalPlayprint/master/linux/genppscript/src/genppscript
 DigitalPlayprint/master/linux/genscene/src/genscene
 DigitalPlayprint/master/linux/gentables/src/gentables
+
+## Linux CMake: the Release and Debug build folders of mle-core-env/build/linux/Makefile.cmake
+
+/DigitalPlayprint/master/linux/*_release/
+/DigitalPlayprint/master/linux/*_debug/
