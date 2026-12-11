@@ -51,3 +51,9 @@ DigitalPlayprint/master/linux/gentables/src/gentables
 
 /DigitalPlayprint/master/linux/*_release/
 /DigitalPlayprint/master/linux/*_debug/
+
+## Linux CMake: the Release and Debug build folders of the unit tests in
+## mle-core-env/build/linux/Makefile.tests
+
+/DigitalPlayprint/test/linux/*_release/
+/DigitalPlayprint/test/linux/*_debug/
