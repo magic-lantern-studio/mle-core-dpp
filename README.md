@@ -24,6 +24,7 @@ Actions CI for Visual Studio 2022
 # Documentation
 Documentation on the Magic Lantern Digital Playprint library and tools can be found at:
 
+  * [mle-core-dpp API reference](https://magic-lantern-studio.github.io/mle-core-dpp/) (the public headers, also as Unix manual pages)
   * [Digital Playprint Overview](https://github.com/magic-lantern-studio/mle-documentation/wiki/Digital-Playprint)
   * [mle-core-dpp wiki](https://github.com/magic-lantern-studio/mle-core-dpp/wiki)
   * [mle-documentation project wiki](https://github.com/magic-lantern-studio/mle-documentation/wiki)
