@@ -1,0 +1,91 @@
+.TH "MleDppVoidStar" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDppVoidStar
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <DppVoidStarType\&.h>\fP
+.PP
+Inherits MleDwpVoidStar, and \fBMleDppDatatype\fP\&.
+.PP
+Inherited by \fBMleDppMediaRef\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "virtual int \fBwrite\fP (\fBMleDppActorGroupOutput\fP *out, MleDwpDataUnion *data) const"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SH "Member Function Documentation"
+.PP 
+.SS "void MleDppVoidStar::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void MleDppVoidStar::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleDppVoidStar::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * MleDppVoidStar::operator new[] (size_t tSize)"
+
+.PP
+Override operator new array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "virtual int MleDppVoidStar::write (\fBMleDppActorGroupOutput\fP * out, MleDwpDataUnion * data) const\fR [virtual]\fP"
+
+.PP
+Implements \fBMleDppDatatype\fP\&.
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

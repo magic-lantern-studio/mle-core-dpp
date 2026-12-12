@@ -1,0 +1,109 @@
+.TH "MleDppString" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDppString \- This is the string datatype\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <DppString\&.h>\fP
+.PP
+Inherits MleDwpString, and \fBMleDppDatatype\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "virtual int \fBwrite\fP (\fBMleDppActorGroupOutput\fP *out, MleDwpDataUnion *data) const"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This is the string datatype\&. 
+
+It corresponds to a a char * property in actors, registered as a string, e\&.g\&.: 
+.PP
+.nf
+mlRegisterActorMember(MyActor,name,string);
+
+.fi
+.PP
+ The use of this datatype as a file reference property is highly discouraged\&. This can be a useful quick prototyping solution, but filenames rarely transfer well from one platform to another or even between two systems of the same type\&.
+.PP
+\fBSee also\fP
+.RS 4
+\fBMleDppString\fP,MleDwpDatatype 
+.RE
+.PP
+
+.SH "Member Function Documentation"
+.PP 
+.SS "void MleDppString::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void MleDppString::operator delete[] (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleDppString::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * MleDppString::operator new[] (size_t tSize)"
+
+.PP
+Override operator new array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "virtual int MleDppString::write (\fBMleDppActorGroupOutput\fP * out, MleDwpDataUnion * data) const\fR [virtual]\fP"
+
+.PP
+Implements \fBMleDppDatatype\fP\&.
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

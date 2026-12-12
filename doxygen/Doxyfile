@@ -1,0 +1,57 @@
+# Doxygen configuration of the mle-core-dpp API pages. Run generate.sh, which
+# sets DPP_SRC (the DigitalPlayprint directory of a checkout of the sources)
+# and runs doxygen from the root of the gh-pages branch.
+
+PROJECT_NAME           = "mle-core-dpp"
+PROJECT_BRIEF          = "Magic Lantern Digital Playprint Library API"
+PROJECT_NUMBER         = 1.0.0
+
+# The headers that are installed: those of libdpp, libplayprint and libDPPGen.
+INPUT                  = doxygen/overview.md \
+                         $(DPP_SRC)/lib/common/include/mle \
+                         $(DPP_SRC)/runtime/common/include/mle/playprnt.h \
+                         $(DPP_SRC)/runtime/common/include/mle/ppinput.h \
+                         $(DPP_SRC)/runtime/common/include/mle/pp.h \
+                         $(DPP_SRC)/runtime/common/include/mle/chunk.h \
+                         $(DPP_SRC)/master/common/include/mle
+STRIP_FROM_PATH        = . \
+                         $(DPP_SRC)/lib/common/include \
+                         $(DPP_SRC)/runtime/common/include \
+                         $(DPP_SRC)/master/common/include
+USE_MDFILE_AS_MAINPAGE = doxygen/overview.md
+# Only the headers of the input directories.
+FILE_PATTERNS          = *.h
+# Dpp.h has a main page of its own. Make it a page beside the overview, which
+# stays the main page. The source is not changed.
+FILTER_PATTERNS        = */Dpp.h="sed -e 's/mainpage/page dpp_library/'"
+
+# Document everything that the headers declare, whether it has a comment or not.
+EXTRACT_ALL            = YES
+JAVADOC_AUTOBRIEF      = YES
+
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+# MLE_DEBUG: include what only a Debug build declares.
+PREDEFINED             = __linux__ \
+                         __cplusplus \
+                         MLE_DEBUG \
+                         ML_FIXED_POINT=0 \
+                         MLE_DPP_API= \
+                         MLE_DPP_MIN_API=
+
+OUTPUT_DIRECTORY       = .
+GENERATE_HTML          = YES
+HTML_OUTPUT            = .
+GENERATE_TREEVIEW      = YES
+SEARCHENGINE           = YES
+
+GENERATE_MAN           = YES
+MAN_OUTPUT             = man
+MAN_EXTENSION          = .3
+# A page for each function and member, such as "man MleDppInput".
+MAN_LINKS              = YES
+
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO
+QUIET                  = YES

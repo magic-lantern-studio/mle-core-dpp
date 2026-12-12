@@ -1,0 +1,56 @@
+.TH "MleChunkFileHeader" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleChunkFileHeader \- This structure is used for reading/writing a chunk file header\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <chunk\&.h>\fP
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "MlUInt \fBm_id\fP"
+.br
+.RI "Chunk file identifier\&. "
+.ti -1c
+.RI "MlUInt \fBm_version\fP"
+.br
+.RI "Version of chunk file\&. "
+.ti -1c
+.RI "MlUInt \fBm_time\fP"
+.br
+.RI "Creation time stamp\&. "
+.ti -1c
+.RI "MlUInt \fBm_crc\fP"
+.br
+.RI "Total CRC\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This structure is used for reading/writing a chunk file header\&. 
+.SH "Member Data Documentation"
+.PP 
+.SS "MlUInt MleChunkFileHeader::m_crc"
+
+.PP
+Total CRC\&. 
+.SS "MlUInt MleChunkFileHeader::m_id"
+
+.PP
+Chunk file identifier\&. 
+.SS "MlUInt MleChunkFileHeader::m_time"
+
+.PP
+Creation time stamp\&. 
+.SS "MlUInt MleChunkFileHeader::m_version"
+
+.PP
+Version of chunk file\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

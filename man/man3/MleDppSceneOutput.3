@@ -1,0 +1,255 @@
+.TH "MleDppSceneOutput" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDppSceneOutput
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <DppSceneOutput\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleDppSceneOutput\fP (MleDwpItem *root, char isFixed, char isLittle, char language, char *package)"
+.br
+.ti -1c
+.RI "virtual \fB~MleDppSceneOutput\fP ()"
+.br
+.ti -1c
+.RI "MlBoolean \fBinit\fP (char *tags, char *sceneIDfilename)"
+.br
+.RI "Initialize the class\&. "
+.ti -1c
+.RI "int \fBopenFile\fP (const char *filename)"
+.br
+.ti -1c
+.RI "int \fBcloseFile\fP (void)"
+.br
+.ti -1c
+.RI "void \fBsetFilePointer\fP (FILE *ufp)"
+.br
+.ti -1c
+.RI "void \fBsetScalarFormat\fP (MlScalarType fmt=ML_SCALAR_FIXED_16_16)"
+.br
+.ti -1c
+.RI "MlScalarType \fBgetScalarFormat\fP (void)"
+.br
+.ti -1c
+.RI "int \fBwriteString\fP (const char *s)"
+.br
+.ti -1c
+.RI "int \fBwriteInt\fP (int d)"
+.br
+.ti -1c
+.RI "int \fBwriteChunkFileMarker\fP (void)"
+.br
+.ti -1c
+.RI "int \fBwriteScalar\fP (float f)"
+.br
+.ti -1c
+.RI "int \fBwriteFloat\fP (float f)"
+.br
+.ti -1c
+.RI "int \fBwriteChar\fP (char c)"
+.br
+.ti -1c
+.RI "int \fBwriteOpcode\fP (unsigned char opcode)"
+.br
+.ti -1c
+.RI "int \fBwriteIndex\fP (long index)"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SS "Static Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static void \fBsetOutputDirectory\fP (const char *path)"
+.br
+.RI "Set the path for the generated output\&. "
+.ti -1c
+.RI "static MlePath * \fBgetOutputDirectory\fP ()"
+.br
+.RI "Get the path for the generated output\&. "
+.in -1c
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "const char * \fBm_currentGroupClass\fP"
+.br
+.RI "The current Group class\&. "
+.ti -1c
+.RI "const char * \fBm_currentSceneClass\fP"
+.br
+.RI "The current Scene class\&. "
+.ti -1c
+.RI "\fBMleDppTblMgr\fP * \fBm_table\fP"
+.br
+.ti -1c
+.RI "int \fBm_sceneCount\fP"
+.br
+.ti -1c
+.RI "FILE * \fBm_sceneid\fP"
+.br
+.RI "File pointer to a Scene Chunk File\&. "
+.ti -1c
+.RI "char \fBm_language\fP"
+.br
+.RI "The generation language for the scene id files\&. "
+.ti -1c
+.RI "char * \fBm_package\fP"
+.br
+.RI "The package information for the generated code\&. "
+.in -1c
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleDppSceneOutput::MleDppSceneOutput (MleDwpItem * root, char isFixed, char isLittle, char language, char * package)"
+
+.SS "virtual MleDppSceneOutput::~MleDppSceneOutput ()\fR [virtual]\fP"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "int MleDppSceneOutput::closeFile (void)"
+
+.SS "static MlePath * MleDppSceneOutput::getOutputDirectory ()\fR [static]\fP"
+
+.PP
+Get the path for the generated output\&. 
+.PP
+\fBReturns\fP
+.RS 4
+A path object is returned from which the platform specific representation of the path can be obtained\&. 
+.RE
+.PP
+
+.SS "MlScalarType MleDppSceneOutput::getScalarFormat (void)\fR [inline]\fP"
+
+.SS "MlBoolean MleDppSceneOutput::init (char * tags, char * sceneIDfilename)"
+
+.PP
+Initialize the class\&. 
+.SS "int MleDppSceneOutput::openFile (const char * filename)"
+
+.SS "void MleDppSceneOutput::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void MleDppSceneOutput::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleDppSceneOutput::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * MleDppSceneOutput::operator new[] (size_t tSize)"
+
+.PP
+Override operator new array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void MleDppSceneOutput::setFilePointer (FILE * ufp)"
+
+.SS "static void MleDppSceneOutput::setOutputDirectory (const char * path)\fR [static]\fP"
+
+.PP
+Set the path for the generated output\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIpath\fP A character array identifying the output directory for the generated assets\&. This path is platform specific\&. 
+.RE
+.PP
+
+.SS "void MleDppSceneOutput::setScalarFormat (MlScalarType fmt = \fRML_SCALAR_FIXED_16_16\fP)\fR [inline]\fP"
+
+.SS "int MleDppSceneOutput::writeChar (char c)"
+
+.SS "int MleDppSceneOutput::writeChunkFileMarker (void)"
+
+.SS "int MleDppSceneOutput::writeFloat (float f)"
+
+.SS "int MleDppSceneOutput::writeIndex (long index)"
+
+.SS "int MleDppSceneOutput::writeInt (int d)"
+
+.SS "int MleDppSceneOutput::writeOpcode (unsigned char opcode)"
+
+.SS "int MleDppSceneOutput::writeScalar (float f)"
+
+.SS "int MleDppSceneOutput::writeString (const char * s)"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "const char* MleDppSceneOutput::m_currentGroupClass"
+
+.PP
+The current Group class\&. 
+.SS "const char* MleDppSceneOutput::m_currentSceneClass"
+
+.PP
+The current Scene class\&. 
+.SS "char MleDppSceneOutput::m_language"
+
+.PP
+The generation language for the scene id files\&. 
+.SS "char* MleDppSceneOutput::m_package"
+
+.PP
+The package information for the generated code\&. 
+.SS "int MleDppSceneOutput::m_sceneCount"
+
+.SS "FILE* MleDppSceneOutput::m_sceneid"
+
+.PP
+File pointer to a Scene Chunk File\&. 
+.SS "\fBMleDppTblMgr\fP* MleDppSceneOutput::m_table"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

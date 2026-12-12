@@ -1,0 +1,102 @@
+.TH "MleDppVector4" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDppVector4 \- This is the 4-element vector datatype object\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <DppVector4\&.h>\fP
+.PP
+Inherits MleDwpVector4, and \fBMleDppDatatype\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "virtual int \fBwrite\fP (\fBMleDppActorGroupOutput\fP *out, MleDwpDataUnion *data) const"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This is the 4-element vector datatype object\&. 
+
+Each element of the vector is a MleScalar\&.
+.PP
+\fBSee also\fP
+.RS 4
+MleDwpVector4 
+.RE
+.PP
+
+.SH "Member Function Documentation"
+.PP 
+.SS "void MleDppVector4::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void MleDppVector4::operator delete[] (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleDppVector4::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * MleDppVector4::operator new[] (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "virtual int MleDppVector4::write (\fBMleDppActorGroupOutput\fP * out, MleDwpDataUnion * data) const\fR [virtual]\fP"
+
+.PP
+Implements \fBMleDppDatatype\fP\&.
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

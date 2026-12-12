@@ -1,0 +1,151 @@
+.TH "MleDppGroupRef" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDppGroupRef
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <DppGroupRef\&.h>\fP
+.PP
+Inherits MleDwpGroupRef, and \fBMleDppItem\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleDppGroupRef\fP (void)"
+.br
+.ti -1c
+.RI "virtual \fB~MleDppGroupRef\fP (void)"
+.br
+.ti -1c
+.RI "virtual int \fBwrite\fP (\fBMleDppActorGroupOutput\fP *out)"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+
+Public Member Functions inherited from \fBMleDppItem\fP
+.in +1c
+.ti -1c
+.RI "virtual int \fBwrite\fP (\fBMleDppSceneOutput\fP *out)"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SS "Protected Member Functions"
+
+.in +1c
+.ti -1c
+.RI "virtual int \fBwriteContents\fP (\fBMleDppActorGroupOutput\fP *out)"
+.br
+.in -1c
+
+Protected Member Functions inherited from \fBMleDppItem\fP
+.in +1c
+.ti -1c
+.RI "virtual int \fBwriteContents\fP (\fBMleDppSceneOutput\fP *out)"
+.br
+.in -1c
+.SS "Additional Inherited Members"
+
+
+Protected Attributes inherited from \fBMleDppItem\fP
+.in +1c
+.ti -1c
+.RI "MleDwpItem * \fBm_dwpItem\fP"
+.br
+.in -1c
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleDppGroupRef::MleDppGroupRef (void)"
+
+.SS "virtual MleDppGroupRef::~MleDppGroupRef (void)\fR [virtual]\fP"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "void MleDppGroupRef::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void MleDppGroupRef::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleDppGroupRef::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * MleDppGroupRef::operator new[] (size_t tSize)"
+
+.PP
+Override operator new array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "virtual int MleDppGroupRef::write (\fBMleDppActorGroupOutput\fP * out)\fR [virtual]\fP"
+
+.PP
+Reimplemented from \fBMleDppItem\fP\&.
+.SS "virtual int MleDppGroupRef::writeContents (\fBMleDppActorGroupOutput\fP * out)\fR [protected]\fP, \fR [virtual]\fP"
+
+.PP
+Reimplemented from \fBMleDppItem\fP\&.
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

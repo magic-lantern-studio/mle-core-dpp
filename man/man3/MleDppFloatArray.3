@@ -1,0 +1,177 @@
+.TH "MleDppFloatArray" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDppFloatArray \- This is the datatype object for a floating-point array\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <DppFloatArray\&.h>\fP
+.PP
+Inherits \fBMleDppArray\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "virtual int \fBreadElement\fP (MleDwpInput *in, void *data) const"
+.br
+.RI "Reads a single float from the input object and writes it into the memory location passed in\&. "
+.ti -1c
+.RI "virtual int \fBwriteElement\fP (MleDwpOutput *out, void *data) const"
+.br
+.RI "Interprets the memory location passed in as a float, and writes it to the output object\&. "
+.ti -1c
+.RI "virtual int \fBwriteElement\fP (\fBMleDppActorGroupOutput\fP *out, void *data) const"
+.br
+.ti -1c
+.RI "virtual int \fBgetElementSize\fP (void) const"
+.br
+.RI "Returns the binary size of a float in bytes\&. "
+.ti -1c
+.RI "virtual void \fBsetElement\fP (MleDwpDataUnion *data, void *src) const"
+.br
+.ti -1c
+.RI "virtual void \fBgetElement\fP (MleDwpDataUnion *data, void *dst) const"
+.br
+.ti -1c
+.RI "virtual void \fBset\fP (MleDwpDataUnion *data, void *src) const"
+.br
+.ti -1c
+.RI "virtual void \fBget\fP (MleDwpDataUnion *data, void *dst) const"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+
+Public Member Functions inherited from \fBMleDppArray\fP
+.in +1c
+.ti -1c
+.RI "virtual int \fBwrite\fP (\fBMleDppActorGroupOutput\fP *out, MleDwpDataUnion *data) const"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This is the datatype object for a floating-point array\&. 
+
+BUGS Values and commas separating values in the workprint must be delimited by white space to be read properly\&. That is, 
+.PP
+.nf
+3\&.12,4\&.5,9\&.1     will be read incorrectly
+3\&.12 , 4\&.5 , 9\&.1 will be read correctly
+
+.fi
+.PP
+ Arrays written by this datatype are output so they can be read properly\&.
+.PP
+\fBSee also\fP
+.RS 4
+\fBMleDppArray\fP, MleDwpDatatype 
+.RE
+.PP
+
+.SH "Member Function Documentation"
+.PP 
+.SS "virtual void MleDppFloatArray::get (MleDwpDataUnion * data, void * dst) const\fR [virtual]\fP"
+
+.SS "virtual void MleDppFloatArray::getElement (MleDwpDataUnion * data, void * dst) const\fR [virtual]\fP"
+
+.SS "virtual int MleDppFloatArray::getElementSize (void) const\fR [virtual]\fP"
+
+.PP
+Returns the binary size of a float in bytes\&. 
+.SS "void MleDppFloatArray::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void MleDppFloatArray::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleDppFloatArray::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * MleDppFloatArray::operator new[] (size_t tSize)"
+
+.PP
+Override operator new array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "virtual int MleDppFloatArray::readElement (MleDwpInput * in, void * data) const\fR [virtual]\fP"
+
+.PP
+Reads a single float from the input object and writes it into the memory location passed in\&. 
+.SS "virtual void MleDppFloatArray::set (MleDwpDataUnion * data, void * src) const\fR [virtual]\fP"
+
+.SS "virtual void MleDppFloatArray::setElement (MleDwpDataUnion * data, void * src) const\fR [virtual]\fP"
+
+.SS "virtual int MleDppFloatArray::writeElement (\fBMleDppActorGroupOutput\fP * out, void * data) const\fR [virtual]\fP"
+
+.PP
+Implements \fBMleDppArray\fP\&.
+.SS "virtual int MleDppFloatArray::writeElement (MleDwpOutput * out, void * data) const\fR [virtual]\fP"
+
+.PP
+Interprets the memory location passed in as a float, and writes it to the output object\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

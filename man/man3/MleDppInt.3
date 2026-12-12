@@ -1,0 +1,105 @@
+.TH "MleDppInt" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDppInt \- This is the datatype object for an int\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <DppInt\&.h>\fP
+.PP
+Inherits MleDwpInt, and \fBMleDppDatatype\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "virtual int \fBwrite\fP (\fBMleDppActorGroupOutput\fP *out, MleDwpDataUnion *data) const"
+.br
+.RI "Write out to a Digital Playprint Actor Group file\&. "
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This is the datatype object for an int\&. 
+
+
+.PP
+\fBSee also\fP
+.RS 4
+MleDwpInt, \fBMleDppDatatype\fP 
+.RE
+.PP
+
+.SH "Member Function Documentation"
+.PP 
+.SS "void MleDppInt::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void MleDppInt::operator delete[] (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleDppInt::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * MleDppInt::operator new[] (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "virtual int MleDppInt::write (\fBMleDppActorGroupOutput\fP * out, MleDwpDataUnion * data) const\fR [virtual]\fP"
+
+.PP
+Write out to a Digital Playprint Actor Group file\&. 
+.PP
+Implements \fBMleDppDatatype\fP\&.
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

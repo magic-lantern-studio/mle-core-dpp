@@ -1,0 +1,177 @@
+.TH "MleDppVector3Array" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDppVector3Array \- This is the datatype object for an array of 3-vectors\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <DppVector3Array\&.h>\fP
+.PP
+Inherits \fBMleDppArray\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "virtual int \fBreadElement\fP (MleDwpInput *in, void *data) const"
+.br
+.RI "Reads a single Vector3 element from the input object and writes it into the memory location passed in\&. "
+.ti -1c
+.RI "virtual int \fBwriteElement\fP (MleDwpOutput *out, void *data) const"
+.br
+.RI "Interprets the memory location passed in as a Vector3 element, and writes it to the output object\&. "
+.ti -1c
+.RI "virtual int \fBwriteElement\fP (\fBMleDppActorGroupOutput\fP *out, void *data) const"
+.br
+.ti -1c
+.RI "virtual int \fBgetElementSize\fP (void) const"
+.br
+.RI "Returns the binary size of a Vecto3 element in bytes\&. "
+.ti -1c
+.RI "virtual void \fBsetElement\fP (MleDwpDataUnion *data, void *src) const"
+.br
+.ti -1c
+.RI "virtual void \fBgetElement\fP (MleDwpDataUnion *data, void *dst) const"
+.br
+.ti -1c
+.RI "virtual void \fBset\fP (MleDwpDataUnion *data, void *src) const"
+.br
+.ti -1c
+.RI "virtual void \fBget\fP (MleDwpDataUnion *data, void *dst) const"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+
+Public Member Functions inherited from \fBMleDppArray\fP
+.in +1c
+.ti -1c
+.RI "virtual int \fBwrite\fP (\fBMleDppActorGroupOutput\fP *out, MleDwpDataUnion *data) const"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This is the datatype object for an array of 3-vectors\&. 
+
+BUGS Commas, which are required between array values, must be delimited by white space\&. That is, 
+.PP
+.nf
+1 4 5,2 9 3 will be read incorrectly
+1 4 5 , 2 9 3 will be read correctly
+
+.fi
+.PP
+ Values written by the datatype are output correctly so they may be read by the datatype\&.
+.PP
+\fBSee also\fP
+.RS 4
+\fBMleDppArray\fP, MleDwpDatatype 
+.RE
+.PP
+
+.SH "Member Function Documentation"
+.PP 
+.SS "virtual void MleDppVector3Array::get (MleDwpDataUnion * data, void * dst) const\fR [virtual]\fP"
+
+.SS "virtual void MleDppVector3Array::getElement (MleDwpDataUnion * data, void * dst) const\fR [virtual]\fP"
+
+.SS "virtual int MleDppVector3Array::getElementSize (void) const\fR [virtual]\fP"
+
+.PP
+Returns the binary size of a Vecto3 element in bytes\&. 
+.SS "void MleDppVector3Array::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void MleDppVector3Array::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleDppVector3Array::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * MleDppVector3Array::operator new[] (size_t tSize)"
+
+.PP
+Override operator new array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "virtual int MleDppVector3Array::readElement (MleDwpInput * in, void * data) const\fR [virtual]\fP"
+
+.PP
+Reads a single Vector3 element from the input object and writes it into the memory location passed in\&. 
+.SS "virtual void MleDppVector3Array::set (MleDwpDataUnion * data, void * src) const\fR [virtual]\fP"
+
+.SS "virtual void MleDppVector3Array::setElement (MleDwpDataUnion * data, void * src) const\fR [virtual]\fP"
+
+.SS "virtual int MleDppVector3Array::writeElement (\fBMleDppActorGroupOutput\fP * out, void * data) const\fR [virtual]\fP"
+
+.PP
+Implements \fBMleDppArray\fP\&.
+.SS "virtual int MleDppVector3Array::writeElement (MleDwpOutput * out, void * data) const\fR [virtual]\fP"
+
+.PP
+Interprets the memory location passed in as a Vector3 element, and writes it to the output object\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

@@ -1,0 +1,69 @@
+.TH "mle/pp.h" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/pp.h \- This file defines a utility class for reading and writing Digital Playprint files\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+\fR#include <stdio\&.h>\fP
+.br
+\fR#include 'mle/playprnt\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "struct \fBMleDppTocEntry\fP"
+.br
+.ti -1c
+.RI "struct \fB_MlDppTOC\fP"
+.br
+.ti -1c
+.RI "class \fBMleDpp\fP"
+.br
+.RI "This class is used to read and write Digital Playprint files\&. "
+.in -1c
+.SS "Typedefs"
+
+.in +1c
+.ti -1c
+.RI "typedef MlInt \fBMlDppQuark\fP"
+.br
+.ti -1c
+.RI "typedef struct \fB_MlDppTOC\fP \fBMleDppTOC\fP"
+.br
+.ti -1c
+.RI "typedef int(* \fBMleDppCallback\fP) (void *clientData, void *callData)"
+.br
+.RI "Callback defintion for processing Digital Playprint\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This file defines a utility class for reading and writing Digital Playprint files\&. 
+
+
+.SH "Typedef Documentation"
+.PP 
+.SS "typedef MlInt \fBMlDppQuark\fP"
+
+.SS "typedef int(* MleDppCallback) (void *clientData, void *callData)"
+
+.PP
+Callback defintion for processing Digital Playprint\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIclientData\fP A pointer to user-supplied data\&. 
+.br
+\fIcallData\fP A pointer to DPP processing data\&. 
+.RE
+.PP
+
+.SS "typedef struct \fB_MlDppTOC\fP \fBMleDppTOC\fP"
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

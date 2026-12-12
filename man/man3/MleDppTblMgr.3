@@ -1,0 +1,323 @@
+.TH "MleDppTblMgr" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDppTblMgr
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <DppTblMgr\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleDppTblMgr\fP (void)"
+.br
+.ti -1c
+.RI "virtual \fB~MleDppTblMgr\fP (void)"
+.br
+.ti -1c
+.RI "MlBoolean \fBsetDiscriminators\fP (MleDwpItem *tree, char *tags)"
+.br
+.ti -1c
+.RI "MlBoolean \fBbuildIndexTables\fP (MleDwpItem *root)"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP * \fBgetActorClassTable\fP (void)"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP * \fBgetRoleClassTable\fP (void)"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP * \fBgetSetClassTable\fP (void)"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP * \fBgetActorPropTable\fP (void)"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP * \fBgetSetPropTable\fP (void)"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP * \fBgetSetTable\fP (void)"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP * \fBgetGroupClassTable\fP (void)"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP * \fBgetGroupInstanceTable\fP (void)"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP * \fBgetSceneClassTable\fP (void)"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP * \fBgetMediaRefTable\fP (void)"
+.br
+.ti -1c
+.RI "int \fBgetActorClassTableSize\fP (void)"
+.br
+.ti -1c
+.RI "int \fBgetRoleClassTableSize\fP (void)"
+.br
+.ti -1c
+.RI "int \fBgetSetClassTableSize\fP (void)"
+.br
+.ti -1c
+.RI "int \fBgetActorPropTableSize\fP (void)"
+.br
+.ti -1c
+.RI "int \fBgetSetPropTableSize\fP (void)"
+.br
+.ti -1c
+.RI "int \fBgetSetTableSize\fP (void)"
+.br
+.ti -1c
+.RI "int \fBgetGroupClassTableSize\fP (void)"
+.br
+.ti -1c
+.RI "int \fBgetGroupInstanceTableSize\fP (void)"
+.br
+.ti -1c
+.RI "int \fBgetSceneClassTableSize\fP (void)"
+.br
+.ti -1c
+.RI "int \fBgetMediaRefTableSize\fP (void)"
+.br
+.ti -1c
+.RI "int \fBactorClassRuntimeName\fP (const char *actorClass)"
+.br
+.RI "Get the Actor Class runtime name for the specified class\&. "
+.ti -1c
+.RI "int \fBroleClassRuntimeName\fP (const char *roleClass)"
+.br
+.ti -1c
+.RI "int \fBsetClassRuntimeName\fP (const char *setClass)"
+.br
+.ti -1c
+.RI "int \fBactorPropRuntimeName\fP (const char *actorClass, const char *propertyName)"
+.br
+.ti -1c
+.RI "int \fBsetPropRuntimeName\fP (const char *setClass, const char *propertyName)"
+.br
+.ti -1c
+.RI "int \fBsetRuntimeName\fP (const char *setName)"
+.br
+.ti -1c
+.RI "int \fBgroupClassRuntimeName\fP (const char *groupClass)"
+.br
+.ti -1c
+.RI "int \fBgroupInstanceRuntimeName\fP (const char *groupInstance)"
+.br
+.ti -1c
+.RI "int \fBsceneClassRuntimeName\fP (const char *sceneClass)"
+.br
+.ti -1c
+.RI "int \fBmediarefClassRuntimeName\fP (const char *mediarefClass)"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "\fBTblMgrItems\fP \fBm_actorClassTable\fP"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP \fBm_roleClassTable\fP"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP \fBm_setClassTable\fP"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP \fBm_actorPropTable\fP"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP \fBm_setPropTable\fP"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP \fBm_setTable\fP"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP \fBm_groupClassTable\fP"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP \fBm_groupInstanceTable\fP"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP \fBm_sceneClassTable\fP"
+.br
+.ti -1c
+.RI "\fBTblMgrItems\fP \fBm_mediarefTable\fP"
+.br
+.in -1c
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleDppTblMgr::MleDppTblMgr (void)"
+
+.SS "virtual MleDppTblMgr::~MleDppTblMgr (void)\fR [virtual]\fP"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "int MleDppTblMgr::actorClassRuntimeName (const char * actorClass)"
+
+.PP
+Get the Actor Class runtime name for the specified class\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIactorClass\fP The name of the Actor Class\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+The Runtime name for the Actor Class is returned as an index\&. The index is an unique value used to identify the Actor Class in the global namespace table\&. 
+.RE
+.PP
+
+.SS "int MleDppTblMgr::actorPropRuntimeName (const char * actorClass, const char * propertyName)"
+
+.SS "MlBoolean MleDppTblMgr::buildIndexTables (MleDwpItem * root)"
+
+.SS "\fBTblMgrItems\fP * MleDppTblMgr::getActorClassTable (void)\fR [inline]\fP"
+
+.SS "int MleDppTblMgr::getActorClassTableSize (void)\fR [inline]\fP"
+
+.SS "\fBTblMgrItems\fP * MleDppTblMgr::getActorPropTable (void)\fR [inline]\fP"
+
+.SS "int MleDppTblMgr::getActorPropTableSize (void)\fR [inline]\fP"
+
+.SS "\fBTblMgrItems\fP * MleDppTblMgr::getGroupClassTable (void)\fR [inline]\fP"
+
+.SS "int MleDppTblMgr::getGroupClassTableSize (void)\fR [inline]\fP"
+
+.SS "\fBTblMgrItems\fP * MleDppTblMgr::getGroupInstanceTable (void)\fR [inline]\fP"
+
+.SS "int MleDppTblMgr::getGroupInstanceTableSize (void)\fR [inline]\fP"
+
+.SS "\fBTblMgrItems\fP * MleDppTblMgr::getMediaRefTable (void)\fR [inline]\fP"
+
+.SS "int MleDppTblMgr::getMediaRefTableSize (void)\fR [inline]\fP"
+
+.SS "\fBTblMgrItems\fP * MleDppTblMgr::getRoleClassTable (void)\fR [inline]\fP"
+
+.SS "int MleDppTblMgr::getRoleClassTableSize (void)\fR [inline]\fP"
+
+.SS "\fBTblMgrItems\fP * MleDppTblMgr::getSceneClassTable (void)\fR [inline]\fP"
+
+.SS "int MleDppTblMgr::getSceneClassTableSize (void)\fR [inline]\fP"
+
+.SS "\fBTblMgrItems\fP * MleDppTblMgr::getSetClassTable (void)\fR [inline]\fP"
+
+.SS "int MleDppTblMgr::getSetClassTableSize (void)\fR [inline]\fP"
+
+.SS "\fBTblMgrItems\fP * MleDppTblMgr::getSetPropTable (void)\fR [inline]\fP"
+
+.SS "int MleDppTblMgr::getSetPropTableSize (void)\fR [inline]\fP"
+
+.SS "\fBTblMgrItems\fP * MleDppTblMgr::getSetTable (void)\fR [inline]\fP"
+
+.SS "int MleDppTblMgr::getSetTableSize (void)\fR [inline]\fP"
+
+.SS "int MleDppTblMgr::groupClassRuntimeName (const char * groupClass)"
+
+.SS "int MleDppTblMgr::groupInstanceRuntimeName (const char * groupInstance)"
+
+.SS "int MleDppTblMgr::mediarefClassRuntimeName (const char * mediarefClass)"
+
+.SS "void MleDppTblMgr::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void MleDppTblMgr::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleDppTblMgr::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * MleDppTblMgr::operator new[] (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "int MleDppTblMgr::roleClassRuntimeName (const char * roleClass)"
+
+.SS "int MleDppTblMgr::sceneClassRuntimeName (const char * sceneClass)"
+
+.SS "int MleDppTblMgr::setClassRuntimeName (const char * setClass)"
+
+.SS "MlBoolean MleDppTblMgr::setDiscriminators (MleDwpItem * tree, char * tags)"
+
+.SS "int MleDppTblMgr::setPropRuntimeName (const char * setClass, const char * propertyName)"
+
+.SS "int MleDppTblMgr::setRuntimeName (const char * setName)"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBTblMgrItems\fP MleDppTblMgr::m_actorClassTable\fR [protected]\fP"
+
+.SS "\fBTblMgrItems\fP MleDppTblMgr::m_actorPropTable\fR [protected]\fP"
+
+.SS "\fBTblMgrItems\fP MleDppTblMgr::m_groupClassTable\fR [protected]\fP"
+
+.SS "\fBTblMgrItems\fP MleDppTblMgr::m_groupInstanceTable\fR [protected]\fP"
+
+.SS "\fBTblMgrItems\fP MleDppTblMgr::m_mediarefTable\fR [protected]\fP"
+
+.SS "\fBTblMgrItems\fP MleDppTblMgr::m_roleClassTable\fR [protected]\fP"
+
+.SS "\fBTblMgrItems\fP MleDppTblMgr::m_sceneClassTable\fR [protected]\fP"
+
+.SS "\fBTblMgrItems\fP MleDppTblMgr::m_setClassTable\fR [protected]\fP"
+
+.SS "\fBTblMgrItems\fP MleDppTblMgr::m_setPropTable\fR [protected]\fP"
+
+.SS "\fBTblMgrItems\fP MleDppTblMgr::m_setTable\fR [protected]\fP"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

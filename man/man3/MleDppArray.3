@@ -1,0 +1,128 @@
+.TH "MleDppArray" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDppArray \- This is an abstract class that defines a datatype for arrays of data elements\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <DppArray\&.h>\fP
+.PP
+Inherits MleDwpArray, and \fBMleDppDatatype\fP\&.
+.PP
+Inherited by \fBMleDppFloatArray\fP, \fBMleDppIntArray\fP, \fBMleDppScalarArray\fP, and \fBMleDppVector3Array\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "virtual int \fBwriteElement\fP (\fBMleDppActorGroupOutput\fP *, void *) const =0"
+.br
+.ti -1c
+.RI "virtual int \fBwrite\fP (\fBMleDppActorGroupOutput\fP *out, MleDwpDataUnion *data) const"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This is an abstract class that defines a datatype for arrays of data elements\&. 
+
+The general syntax for arrays in the workprint is the entire array is within square brackets ([]) and individual elements are separated by commas (,)\&. For example: 
+.PP
+.nf
+[ 1 , 2 , 3 , 4 ]
+
+.fi
+.PP
+ The final value may have a comma after it or it may be omitted\&.
+.PP
+BUGS There is currently a bug in many of the array types that causes input errors when the commas separating array elements are not delimited by spaces\&. That is 
+.PP
+.nf
+[ 1,2,3,4 ]        will be read incorrectly,
+[ 1 , 2 , 3 , 4 ]  will be read correctly\&.
+
+.fi
+.PP
+ 
+.PP
+\fBSee also\fP
+.RS 4
+MleDwpArray, \fBMleDppIntArray\fP, \fBMleDppScalarArray\fP, \fBMleDppVector3Array\fP 
+.RE
+.PP
+
+.SH "Member Function Documentation"
+.PP 
+.SS "void MleDppArray::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void MleDppArray::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleDppArray::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * MleDppArray::operator new[] (size_t tSize)"
+
+.PP
+Override operator new array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "virtual int MleDppArray::write (\fBMleDppActorGroupOutput\fP * out, MleDwpDataUnion * data) const\fR [virtual]\fP"
+
+.PP
+Implements \fBMleDppDatatype\fP\&.
+.SS "virtual int MleDppArray::writeElement (\fBMleDppActorGroupOutput\fP *, void *) const\fR [pure virtual]\fP"
+
+.PP
+Implemented in \fBMleDppFloatArray\fP, \fBMleDppIntArray\fP, \fBMleDppScalarArray\fP, and \fBMleDppVector3Array\fP\&.
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

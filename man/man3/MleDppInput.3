@@ -1,0 +1,266 @@
+.TH "MleDppInput" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDppInput \- This class is used to read Digital Playprint files\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <ppinput\&.h>\fP
+.PP
+Inherits \fBMleDpp\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleDppInput\fP (const char *filename)"
+.br
+.ti -1c
+.RI "virtual \fB~MleDppInput\fP (void)"
+.br
+.ti -1c
+.RI "int \fBreadHeader\fP (\fBMleDppCallback\fP func, void *clientData)"
+.br
+.ti -1c
+.RI "int \fBreadGroup\fP (\fBMleDppCallback\fP func, void *clientData)"
+.br
+.ti -1c
+.RI "int \fBbeginMref\fP (\fBMleDppCallback\fP func, void *clientData)"
+.br
+.ti -1c
+.RI "int \fBendMref\fP (\fBMleDppCallback\fP func, void *clientData)"
+.br
+.ti -1c
+.RI "int \fBreadMedia\fP (\fBMleDppCallback\fP func, void *clientData)"
+.br
+.ti -1c
+.RI "int \fBreadSet\fP (\fBMleDppCallback\fP func, void *clientData)"
+.br
+.ti -1c
+.RI "int \fBreadScene\fP (\fBMleDppCallback\fP func, void *clientData)"
+.br
+.ti -1c
+.RI "int \fBreadTOC\fP (\fBMleDppCallback\fP func, void *clientData)"
+.br
+.ti -1c
+.RI "MlInt \fBgetTOCOffset\fP (MlUInt tocIndex)"
+.br
+.ti -1c
+.RI "void \fBgoTo\fP (MlInt tocOffset)"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+
+Public Member Functions inherited from \fBMleDpp\fP
+.in +1c
+.ti -1c
+.RI "\fBMleDpp\fP (const char *filename, \fBMode\fP flags)"
+.br
+.ti -1c
+.RI "virtual \fB~MleDpp\fP (void)"
+.br
+.ti -1c
+.RI "FILE * \fBgetFp\fP (void)"
+.br
+.ti -1c
+.RI "MlBoolean \fBbegin\fP (MlUInt type)"
+.br
+.ti -1c
+.RI "MlBoolean \fBend\fP (void)"
+.br
+.ti -1c
+.RI "MlBoolean \fBreadHeader\fP (\fBMleDppHeader\fP *chunkData)"
+.br
+.ti -1c
+.RI "MlBoolean \fBwriteHeader\fP (\fBMleDppHeader\fP *chunkData)"
+.br
+.ti -1c
+.RI "void \fBsetSwap\fP (MlBoolean swap)"
+.br
+.ti -1c
+.RI "void \fBsetSwapWrite\fP (MlBoolean swap)"
+.br
+.ti -1c
+.RI "MlBoolean \fBgetSwapWrite\fP (void)"
+.br
+.ti -1c
+.RI "void \fBsetSwapRead\fP (MlBoolean swap)"
+.br
+.ti -1c
+.RI "MlBoolean \fBgetSwapRead\fP (void)"
+.br
+.ti -1c
+.RI "void \fBsetTOC\fP (MlBoolean use)"
+.br
+.ti -1c
+.RI "MlBoolean \fBbeginTOC\fP (int num)"
+.br
+.ti -1c
+.RI "MlBoolean \fBaddTOCEntry\fP (\fBMlDppQuark\fP, MlUInt)"
+.br
+.ti -1c
+.RI "MlBoolean \fBendTOC\fP (void)"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SS "Additional Inherited Members"
+
+
+Public Types inherited from \fBMleDpp\fP
+.in +1c
+.ti -1c
+.RI "enum { \fBPLAYPRINT_VERSION\fP = 1 }"
+.br
+.ti -1c
+.RI "enum \fBMode\fP { \fBOFF\fP = 0, \fBREADING\fP = 1, \fBWRITING\fP = 2 }"
+.br
+.in -1c
+
+Protected Member Functions inherited from \fBMleDpp\fP
+.in +1c
+.ti -1c
+.RI "\fBMleDpp\fP (void)"
+.br
+.in -1c
+
+Protected Attributes inherited from \fBMleDpp\fP
+.in +1c
+.ti -1c
+.RI "\fBMode\fP \fBm_mode\fP"
+.br
+.ti -1c
+.RI "FILE * \fBm_fp\fP"
+.br
+.ti -1c
+.RI "MlBoolean \fBm_useTOC\fP"
+.br
+.ti -1c
+.RI "MlUInt \fBm_numTOCReserved\fP"
+.br
+.ti -1c
+.RI "MlUInt \fBm_numTOCUsed\fP"
+.br
+.ti -1c
+.RI "\fBMleDppTOC\fP * \fBm_TOC\fP"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+This class is used to read Digital Playprint files\&. 
+
+
+.PP
+\fBSee also\fP
+.RS 4
+\fBMleDpp\fP,MleDppOutput 
+.RE
+.PP
+
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleDppInput::MleDppInput (const char * filename)"
+
+.SS "virtual MleDppInput::~MleDppInput (void)\fR [virtual]\fP"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "int MleDppInput::beginMref (\fBMleDppCallback\fP func, void * clientData)"
+
+.SS "int MleDppInput::endMref (\fBMleDppCallback\fP func, void * clientData)"
+
+.SS "MlInt MleDppInput::getTOCOffset (MlUInt tocIndex)"
+
+.SS "void MleDppInput::goTo (MlInt tocOffset)"
+
+.SS "void MleDppInput::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void MleDppInput::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleDppInput::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * MleDppInput::operator new[] (size_t tSize)"
+
+.PP
+Override operator new array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "int MleDppInput::readGroup (\fBMleDppCallback\fP func, void * clientData)"
+
+.SS "int MleDppInput::readHeader (\fBMleDppCallback\fP func, void * clientData)"
+
+.SS "int MleDppInput::readMedia (\fBMleDppCallback\fP func, void * clientData)"
+
+.SS "int MleDppInput::readScene (\fBMleDppCallback\fP func, void * clientData)"
+
+.SS "int MleDppInput::readSet (\fBMleDppCallback\fP func, void * clientData)"
+
+.SS "int MleDppInput::readTOC (\fBMleDppCallback\fP func, void * clientData)"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

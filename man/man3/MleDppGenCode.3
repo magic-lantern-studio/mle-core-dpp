@@ -1,0 +1,183 @@
+.TH "MleDppGenCode" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDppGenCode \- This class is a utility for generating application code based on a generic templating capability\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <DppGenCode\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleDppGenCode\fP (char *filename, char language, char *package)"
+.br
+.ti -1c
+.RI "virtual \fB~MleDppGenCode\fP (void)"
+.br
+.RI "The destructor\&. "
+.ti -1c
+.RI "MleDwpItem * \fBgetRoot\fP (void)"
+.br
+.RI "Get the root of the Digital Workprint\&. "
+.ti -1c
+.RI "int \fBgetErrorCount\fP (void)"
+.br
+.RI "Get the number of errors found while reading the Digital Workprint\&. "
+.ti -1c
+.RI "MlBoolean \fBgenerateTitle\fP (char *tags)"
+.br
+.ti -1c
+.RI "void \fBsetVerbose\fP (MlBoolean flag)"
+.br
+.RI "Set verbosity\&. "
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SS "Static Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static void \fBsetOutputDirectory\fP (const char *path)"
+.br
+.RI "Set the path for the generated output\&. "
+.ti -1c
+.RI "static MlePath * \fBgetOutputDirectory\fP ()"
+.br
+.RI "Get the path for the generated output\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This class is a utility for generating application code based on a generic templating capability\&. 
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleDppGenCode::MleDppGenCode (char * filename, char language, char * package)"
+
+.SS "virtual MleDppGenCode::~MleDppGenCode (void)\fR [virtual]\fP"
+
+.PP
+The destructor\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "MlBoolean MleDppGenCode::generateTitle (char * tags)"
+
+.SS "int MleDppGenCode::getErrorCount (void)"
+
+.PP
+Get the number of errors found while reading the Digital Workprint\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The number of errors is returned\&. Zero means the DWP was read without a problem\&. 
+.RE
+.PP
+
+.SS "static MlePath * MleDppGenCode::getOutputDirectory ()\fR [static]\fP"
+
+.PP
+Get the path for the generated output\&. 
+.PP
+\fBReturns\fP
+.RS 4
+A path object is returned from which the platform specific representation of the path can be obtained\&. 
+.RE
+.PP
+
+.SS "MleDwpItem * MleDppGenCode::getRoot (void)\fR [inline]\fP"
+
+.PP
+Get the root of the Digital Workprint\&. 
+.PP
+\fBReturns\fP
+.RS 4
+A pointer to the instantiated DWP is returned\&. 
+.RE
+.PP
+
+.SS "void MleDppGenCode::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void MleDppGenCode::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleDppGenCode::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * MleDppGenCode::operator new[] (size_t tSize)"
+
+.PP
+Override operator new array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "static void MleDppGenCode::setOutputDirectory (const char * path)\fR [static]\fP"
+
+.PP
+Set the path for the generated output\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIpath\fP A character array identifying the output directory for the generated assets\&. This path is platform specific\&. 
+.RE
+.PP
+
+.SS "void MleDppGenCode::setVerbose (MlBoolean flag)\fR [inline]\fP"
+
+.PP
+Set verbosity\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIflag\fP If \fRTRUE\fP then code generation will output debugging information\&. Otherwise, if set to \fRFALSE\fP, then the code generation will execute silently\&. 
+.RE
+.PP
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

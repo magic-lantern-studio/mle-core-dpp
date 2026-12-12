@@ -1,0 +1,125 @@
+.TH "MleDppItem" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDppItem
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <DppItem\&.h>\fP
+.PP
+Inherited by \fBMleDppActor\fP, \fBMleDppActorSet\fP, \fBMleDppGroup\fP, \fBMleDppGroupRef\fP, \fBMleDppProperty\fP, \fBMleDppRoleAttachment\fP, \fBMleDppRoleBinding\fP, \fBMleDppScene\fP\fR [private]\fP, and \fBMleDppSet\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "virtual int \fBwrite\fP (\fBMleDppActorGroupOutput\fP *out)"
+.br
+.ti -1c
+.RI "virtual int \fBwrite\fP (\fBMleDppSceneOutput\fP *out)"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SS "Protected Member Functions"
+
+.in +1c
+.ti -1c
+.RI "virtual int \fBwriteContents\fP (\fBMleDppActorGroupOutput\fP *out)"
+.br
+.ti -1c
+.RI "virtual int \fBwriteContents\fP (\fBMleDppSceneOutput\fP *out)"
+.br
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "MleDwpItem * \fBm_dwpItem\fP"
+.br
+.in -1c
+.SH "Member Function Documentation"
+.PP 
+.SS "void MleDppItem::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void MleDppItem::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleDppItem::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * MleDppItem::operator new[] (size_t tSize)"
+
+.PP
+Override operator new array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "virtual int MleDppItem::write (\fBMleDppActorGroupOutput\fP * out)\fR [virtual]\fP"
+
+.PP
+Reimplemented in \fBMleDppActor\fP, \fBMleDppActorSet\fP, \fBMleDppGroup\fP, \fBMleDppGroupRef\fP, and \fBMleDppSet\fP\&.
+.SS "virtual int MleDppItem::write (\fBMleDppSceneOutput\fP * out)\fR [virtual]\fP"
+
+.PP
+Reimplemented in \fBMleDppScene\fP\&.
+.SS "virtual int MleDppItem::writeContents (\fBMleDppActorGroupOutput\fP * out)\fR [protected]\fP, \fR [virtual]\fP"
+
+.PP
+Reimplemented in \fBMleDppActor\fP, \fBMleDppActorSet\fP, \fBMleDppGroup\fP, \fBMleDppGroupRef\fP, \fBMleDppProperty\fP, \fBMleDppRoleAttachment\fP, \fBMleDppRoleBinding\fP, and \fBMleDppSet\fP\&.
+.SS "virtual int MleDppItem::writeContents (\fBMleDppSceneOutput\fP * out)\fR [protected]\fP, \fR [virtual]\fP"
+
+.PP
+Reimplemented in \fBMleDppScene\fP\&.
+.SH "Member Data Documentation"
+.PP 
+.SS "MleDwpItem* MleDppItem::m_dwpItem\fR [protected]\fP"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

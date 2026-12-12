@@ -1,0 +1,45 @@
+.TH "MleMediaRefInfoChunk" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleMediaRefInfoChunk \- This structure is used for reading/writing a MediaRef 'info' chunk\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <chunk\&.h>\fP
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "MlUInt \fBm_flags\fP"
+.br
+.ti -1c
+.RI "MlUInt \fBm_type\fP"
+.br
+.RI "Index into runtime class constructor table\&. "
+.ti -1c
+.RI "MlUInt \fBm_numMrefs\fP"
+.br
+.RI "Number of MediaRef chunks in MRFL LIST\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This structure is used for reading/writing a MediaRef 'info' chunk\&. 
+.SH "Member Data Documentation"
+.PP 
+.SS "MlUInt MleMediaRefInfoChunk::m_flags"
+
+.SS "MlUInt MleMediaRefInfoChunk::m_numMrefs"
+
+.PP
+Number of MediaRef chunks in MRFL LIST\&. 
+.SS "MlUInt MleMediaRefInfoChunk::m_type"
+
+.PP
+Index into runtime class constructor table\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

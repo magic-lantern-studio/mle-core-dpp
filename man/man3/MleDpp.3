@@ -1,0 +1,252 @@
+.TH "MleDpp" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDpp \- This class is used to read and write Digital Playprint files\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pp\&.h>\fP
+.PP
+Inherited by \fBMleDppInput\fP\&.
+.SS "Public Types"
+
+.in +1c
+.ti -1c
+.RI "enum { \fBPLAYPRINT_VERSION\fP = 1 }"
+.br
+.ti -1c
+.RI "enum \fBMode\fP { \fBOFF\fP = 0, \fBREADING\fP = 1, \fBWRITING\fP = 2 }"
+.br
+.in -1c
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleDpp\fP (const char *filename, \fBMode\fP flags)"
+.br
+.ti -1c
+.RI "virtual \fB~MleDpp\fP (void)"
+.br
+.ti -1c
+.RI "FILE * \fBgetFp\fP (void)"
+.br
+.ti -1c
+.RI "MlBoolean \fBbegin\fP (MlUInt type)"
+.br
+.ti -1c
+.RI "MlBoolean \fBend\fP (void)"
+.br
+.ti -1c
+.RI "MlBoolean \fBreadHeader\fP (\fBMleDppHeader\fP *chunkData)"
+.br
+.ti -1c
+.RI "MlBoolean \fBwriteHeader\fP (\fBMleDppHeader\fP *chunkData)"
+.br
+.ti -1c
+.RI "void \fBsetSwap\fP (MlBoolean swap)"
+.br
+.ti -1c
+.RI "void \fBsetSwapWrite\fP (MlBoolean swap)"
+.br
+.ti -1c
+.RI "MlBoolean \fBgetSwapWrite\fP (void)"
+.br
+.ti -1c
+.RI "void \fBsetSwapRead\fP (MlBoolean swap)"
+.br
+.ti -1c
+.RI "MlBoolean \fBgetSwapRead\fP (void)"
+.br
+.ti -1c
+.RI "void \fBsetTOC\fP (MlBoolean use)"
+.br
+.ti -1c
+.RI "MlBoolean \fBbeginTOC\fP (int num)"
+.br
+.ti -1c
+.RI "MlBoolean \fBaddTOCEntry\fP (\fBMlDppQuark\fP, MlUInt)"
+.br
+.ti -1c
+.RI "MlBoolean \fBendTOC\fP (void)"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SS "Protected Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleDpp\fP (void)"
+.br
+.in -1c
+.SS "Protected Attributes"
+
+.in +1c
+.ti -1c
+.RI "\fBMode\fP \fBm_mode\fP"
+.br
+.ti -1c
+.RI "FILE * \fBm_fp\fP"
+.br
+.ti -1c
+.RI "MlBoolean \fBm_useTOC\fP"
+.br
+.ti -1c
+.RI "MlUInt \fBm_numTOCReserved\fP"
+.br
+.ti -1c
+.RI "MlUInt \fBm_numTOCUsed\fP"
+.br
+.ti -1c
+.RI "\fBMleDppTOC\fP * \fBm_TOC\fP"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+This class is used to read and write Digital Playprint files\&. 
+
+
+.PP
+\fBSee also\fP
+.RS 4
+MleDppOutput,\fBMleDppInput\fP 
+.RE
+.PP
+
+.SH "Member Enumeration Documentation"
+.PP 
+.SS "anonymous enum"
+
+.PP
+\fBEnumerator\fP
+.in +1c
+.TP
+\fB\fIPLAYPRINT_VERSION \fP\fP
+.SS "enum \fBMleDpp::Mode\fP"
+
+.PP
+\fBEnumerator\fP
+.in +1c
+.TP
+\fB\fIOFF \fP\fP
+.TP
+\fB\fIREADING \fP\fP
+.TP
+\fB\fIWRITING \fP\fP
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleDpp::MleDpp (const char * filename, \fBMode\fP flags)"
+
+.SS "virtual MleDpp::~MleDpp (void)\fR [virtual]\fP"
+
+.SS "MleDpp::MleDpp (void)\fR [inline]\fP, \fR [protected]\fP"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "MlBoolean MleDpp::addTOCEntry (\fBMlDppQuark\fP, MlUInt)"
+
+.SS "MlBoolean MleDpp::begin (MlUInt type)"
+
+.SS "MlBoolean MleDpp::beginTOC (int num)"
+
+.SS "MlBoolean MleDpp::end (void)"
+
+.SS "MlBoolean MleDpp::endTOC (void)"
+
+.SS "FILE * MleDpp::getFp (void)\fR [inline]\fP"
+
+.SS "MlBoolean MleDpp::getSwapRead (void)\fR [inline]\fP"
+
+.SS "MlBoolean MleDpp::getSwapWrite (void)\fR [inline]\fP"
+
+.SS "void MleDpp::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void MleDpp::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleDpp::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * MleDpp::operator new[] (size_t tSize)"
+
+.PP
+Override operator new array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "MlBoolean MleDpp::readHeader (\fBMleDppHeader\fP * chunkData)"
+
+.SS "void MleDpp::setSwap (MlBoolean swap)"
+
+.SS "void MleDpp::setSwapRead (MlBoolean swap)\fR [inline]\fP"
+
+.SS "void MleDpp::setSwapWrite (MlBoolean swap)\fR [inline]\fP"
+
+.SS "void MleDpp::setTOC (MlBoolean use)\fR [inline]\fP"
+
+.SS "MlBoolean MleDpp::writeHeader (\fBMleDppHeader\fP * chunkData)"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "FILE* MleDpp::m_fp\fR [protected]\fP"
+
+.SS "\fBMode\fP MleDpp::m_mode\fR [protected]\fP"
+
+.SS "MlUInt MleDpp::m_numTOCReserved\fR [protected]\fP"
+
+.SS "MlUInt MleDpp::m_numTOCUsed\fR [protected]\fP"
+
+.SS "\fBMleDppTOC\fP* MleDpp::m_TOC\fR [protected]\fP"
+
+.SS "MlBoolean MleDpp::m_useTOC\fR [protected]\fP"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

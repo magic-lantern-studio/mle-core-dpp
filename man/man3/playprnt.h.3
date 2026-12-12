@@ -1,0 +1,224 @@
+.TH "mle/playprnt.h" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/playprnt.h \- This file contains header information for the Magic Lantern Digital Playprint Runtime library\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+\fR#include <stdio\&.h>\fP
+.br
+\fR#include 'mle/mlTypes\&.h'\fP
+.br
+\fR#include 'mle/mlFileio\&.h'\fP
+.br
+
+.SS "Classes"
+
+.in +1c
+.ti -1c
+.RI "struct \fBMleDppChunk\fP"
+.br
+.ti -1c
+.RI "struct \fBMleDppChunkInfo\fP"
+.br
+.ti -1c
+.RI "struct \fBMleDppHeader\fP"
+.br
+.in -1c
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fBMLE_DPP_CREATEPPBE\fP   0x0020"
+.br
+.ti -1c
+.RI "#define \fBMLE_DPP_CREATELIST\fP   0x0040"
+.br
+.ti -1c
+.RI "#define \fBMLE_DPP_CREATEPPLE\fP   0x0080"
+.br
+.ti -1c
+.RI "#define \fBMLE_DPP_FINDCHUNK\fP   0x0010"
+.br
+.ti -1c
+.RI "#define \fBMLE_DPP_FINDPPBE\fP   0x0020"
+.br
+.ti -1c
+.RI "#define \fBMLE_DPP_FINDLIST\fP   0x0040"
+.br
+.ti -1c
+.RI "#define \fBMLE_DPP_FINDPPLE\fP   0x0080"
+.br
+.ti -1c
+.RI "#define \fBMLE_DPP_DIRTY\fP   0x10000000"
+.br
+.ti -1c
+.RI "#define \fBMLE_DPP_TOUPPER\fP   0x0010"
+.br
+.ti -1c
+.RI "#define \fBmlDppMakeTag\fP(ch0,  ch1,  ch2,  ch3)       ( (MlInt)(ch0)<<24L | (MlInt)(ch1)<<16L | (ch2)<<8 | (ch3) )"
+.br
+.ti -1c
+.RI "#define \fBMLE_PPBE_TAG\fP   \fBmlDppMakeTag\fP('P','P','B','E')"
+.br
+.ti -1c
+.RI "#define \fBMLE_PPLE_TAG\fP   \fBmlDppMakeTag\fP('P','P','L','E')"
+.br
+.ti -1c
+.RI "#define \fBMLE_LIST_TAG\fP   \fBmlDppMakeTag\fP('L','I','S','T')"
+.br
+.in -1c
+.SS "Typedefs"
+
+.in +1c
+.ti -1c
+.RI "typedef MlUInt \fBMlDppTag\fP"
+.br
+.RI "Four-character code\&. "
+.in -1c
+.SS "Enumerations"
+
+.in +1c
+.ti -1c
+.RI "enum \fBMleDppErr\fP { \fBMLE_DPP_ERR_BADTAG\fP = 512, \fBMLE_DPP_ERR_CANNOTWRITE\fP = 513, \fBMLE_DPP_ERR_CANNOTREAD\fP = 514, \fBMLE_DPP_ERR_CANNOTSEEK\fP = 515, \fBMLE_DPP_ERR_CHUNKNOTFOUND\fP = 516, \fBMLE_DPP_ERR_BYTEORDER\fP = 517 }"
+.br
+.in -1c
+.SS "Functions"
+
+.in +1c
+.ti -1c
+.RI "EXTERN MlBoolean \fBmlDppAscend\fP (FILE *, \fBMleDppChunkInfo\fP *, MlUInt)"
+.br
+.ti -1c
+.RI "EXTERN MlBoolean \fBmlDppDescend\fP (FILE *, \fBMleDppChunkInfo\fP *, \fBMleDppChunkInfo\fP *, MlUInt)"
+.br
+.ti -1c
+.RI "EXTERN int \fBmlDppCheckFormat\fP (FILE *)"
+.br
+.ti -1c
+.RI "EXTERN MlBoolean \fBmlDppBytesRemain\fP (FILE *, MlUInt)"
+.br
+.ti -1c
+.RI "EXTERN MlBoolean \fBmlDppCreateChunk\fP (FILE *, \fBMleDppChunkInfo\fP *, MlUInt)"
+.br
+.ti -1c
+.RI "EXTERN \fBMlDppTag\fP \fBmlDppStringToTag\fP (char *, MlUInt)"
+.br
+.ti -1c
+.RI "EXTERN char * \fBmlDppTagToString\fP (\fBMlDppTag\fP)"
+.br
+.ti -1c
+.RI "EXTERN MlULong \fBmlDppSwapLong\fP (MlULong)"
+.br
+.ti -1c
+.RI "EXTERN MlUInt \fBmlDppSwapInt\fP (MlUInt)"
+.br
+.ti -1c
+.RI "EXTERN MlUShort \fBmlDppSwapShort\fP (MlUShort)"
+.br
+.ti -1c
+.RI "EXTERN void \fBmlDppSetSwapRead\fP (MlBoolean)"
+.br
+.ti -1c
+.RI "EXTERN void \fBmlDppSetSwapWrite\fP (MlBoolean)"
+.br
+.ti -1c
+.RI "EXTERN MlBoolean \fBmlDppGetSwapRead\fP (void)"
+.br
+.ti -1c
+.RI "EXTERN MlBoolean \fBmlDppGetSwapWrite\fP (void)"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+This file contains header information for the Magic Lantern Digital Playprint Runtime library\&. 
+
+It is designed to be shared by both C and C++ programs\&. 
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define mlDppMakeTag(ch0, ch1, ch2, ch3)       ( (MlInt)(ch0)<<24L | (MlInt)(ch1)<<16L | (ch2)<<8 | (ch3) )"
+
+.SS "#define MLE_DPP_CREATELIST   0x0040"
+
+.SS "#define MLE_DPP_CREATEPPBE   0x0020"
+
+.SS "#define MLE_DPP_CREATEPPLE   0x0080"
+
+.SS "#define MLE_DPP_DIRTY   0x10000000"
+
+.SS "#define MLE_DPP_FINDCHUNK   0x0010"
+
+.SS "#define MLE_DPP_FINDLIST   0x0040"
+
+.SS "#define MLE_DPP_FINDPPBE   0x0020"
+
+.SS "#define MLE_DPP_FINDPPLE   0x0080"
+
+.SS "#define MLE_DPP_TOUPPER   0x0010"
+
+.SS "#define MLE_LIST_TAG   \fBmlDppMakeTag\fP('L','I','S','T')"
+
+.SS "#define MLE_PPBE_TAG   \fBmlDppMakeTag\fP('P','P','B','E')"
+
+.SS "#define MLE_PPLE_TAG   \fBmlDppMakeTag\fP('P','P','L','E')"
+
+.SH "Typedef Documentation"
+.PP 
+.SS "typedef MlUInt \fBMlDppTag\fP"
+
+.PP
+Four-character code\&. 
+.SH "Enumeration Type Documentation"
+.PP 
+.SS "enum \fBMleDppErr\fP"
+
+.PP
+\fBEnumerator\fP
+.in +1c
+.TP
+\fB\fIMLE_DPP_ERR_BADTAG \fP\fP
+.TP
+\fB\fIMLE_DPP_ERR_CANNOTWRITE \fP\fP
+.TP
+\fB\fIMLE_DPP_ERR_CANNOTREAD \fP\fP
+.TP
+\fB\fIMLE_DPP_ERR_CANNOTSEEK \fP\fP
+.TP
+\fB\fIMLE_DPP_ERR_CHUNKNOTFOUND \fP\fP
+.TP
+\fB\fIMLE_DPP_ERR_BYTEORDER \fP\fP
+.SH "Function Documentation"
+.PP 
+.SS "EXTERN MlBoolean mlDppAscend (FILE *, \fBMleDppChunkInfo\fP *, MlUInt)"
+
+.SS "EXTERN MlBoolean mlDppBytesRemain (FILE *, MlUInt)"
+
+.SS "EXTERN int mlDppCheckFormat (FILE *)"
+
+.SS "EXTERN MlBoolean mlDppCreateChunk (FILE *, \fBMleDppChunkInfo\fP *, MlUInt)"
+
+.SS "EXTERN MlBoolean mlDppDescend (FILE *, \fBMleDppChunkInfo\fP *, \fBMleDppChunkInfo\fP *, MlUInt)"
+
+.SS "EXTERN MlBoolean mlDppGetSwapRead (void)"
+
+.SS "EXTERN MlBoolean mlDppGetSwapWrite (void)"
+
+.SS "EXTERN void mlDppSetSwapRead (MlBoolean)"
+
+.SS "EXTERN void mlDppSetSwapWrite (MlBoolean)"
+
+.SS "EXTERN \fBMlDppTag\fP mlDppStringToTag (char *, MlUInt)"
+
+.SS "EXTERN MlUInt mlDppSwapInt (MlUInt)"
+
+.SS "EXTERN MlULong mlDppSwapLong (MlULong)"
+
+.SS "EXTERN MlUShort mlDppSwapShort (MlUShort)"
+
+.SS "EXTERN char * mlDppTagToString (\fBMlDppTag\fP)"
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

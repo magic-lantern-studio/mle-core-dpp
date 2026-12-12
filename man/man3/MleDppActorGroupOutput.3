@@ -1,0 +1,388 @@
+.TH "MleDppActorGroupOutput" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDppActorGroupOutput \- This class is a Digital Workprint output item for generating Digital Playprint elements for an Actor's Group Context\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <DppActorGroupOutput\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleDppActorGroupOutput\fP (MleDwpItem *root, char isFixed, char isLittle, char language, char *package)"
+.br
+.ti -1c
+.RI "virtual \fB~MleDppActorGroupOutput\fP ()"
+.br
+.RI "The destructor\&. "
+.ti -1c
+.RI "MlBoolean \fBinit\fP (char *tags, char *actorIDfilename, char *groupIDfilename)"
+.br
+.RI "Initialize the class\&. "
+.ti -1c
+.RI "int \fBopenFile\fP (const char *filename)"
+.br
+.RI "Set output sink for Digital Playprint\&. "
+.ti -1c
+.RI "int \fBcloseFile\fP (void)"
+.br
+.RI "Close output sink for Digital Playprint\&. "
+.ti -1c
+.RI "int \fBopenForumChunkFile\fP (const char *filename)"
+.br
+.ti -1c
+.RI "int \fBopenSetChunkFile\fP (const char *filename)"
+.br
+.ti -1c
+.RI "int \fBcloseForumChunkFile\fP (void)"
+.br
+.ti -1c
+.RI "int \fBcloseSetChunkFile\fP (void)"
+.br
+.ti -1c
+.RI "void \fBsetFilePointer\fP (FILE *ufp)"
+.br
+.ti -1c
+.RI "void \fBsetScalarFormat\fP (MlScalarType fmt=ML_SCALAR_FIXED_16_16)"
+.br
+.RI "Set the type of output we desire for floating-point arithmetic\&. "
+.ti -1c
+.RI "MlScalarType \fBgetScalarFormat\fP (void)"
+.br
+.RI "Get the data type for floating-point arithmatic\&. "
+.ti -1c
+.RI "int \fBwriteString\fP (const char *s)"
+.br
+.ti -1c
+.RI "int \fBwriteInt\fP (int d)"
+.br
+.ti -1c
+.RI "int \fBwriteChunkFileMarker\fP (void)"
+.br
+.ti -1c
+.RI "int \fBwriteScalar\fP (float f)"
+.br
+.ti -1c
+.RI "int \fBwriteFloat\fP (float f)"
+.br
+.ti -1c
+.RI "int \fBwriteChar\fP (char c)"
+.br
+.ti -1c
+.RI "int \fBwriteOpcode\fP (unsigned char opcode)"
+.br
+.ti -1c
+.RI "int \fBwriteIndex\fP (long index)"
+.br
+.ti -1c
+.RI "int \fBwriteOffset\fP ()"
+.br
+.ti -1c
+.RI "int \fBwriteOffsetLength\fP (int byteLength)"
+.br
+.ti -1c
+.RI "int \fBwriteArrayOffsetLength\fP (int byteLength, int numElements)"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SS "Static Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "static void \fBsetOutputDirectory\fP (const char *path)"
+.br
+.RI "Set the path for the generated output\&. "
+.ti -1c
+.RI "static MlePath * \fBgetOutputDirectory\fP ()"
+.br
+.RI "Get the path for the generated output\&. "
+.ti -1c
+.RI "static void \fBsetVerbosity\fP (MlBoolean verbose)"
+.br
+.RI "Set the verbosity level\&. "
+.in -1c
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "const char * \fBm_currentActorClass\fP"
+.br
+.RI "Pointer to name of current Actor Class\&. "
+.ti -1c
+.RI "const char * \fBm_currentSetClass\fP"
+.br
+.RI "Pointer to name of current Set/Forum Class\&. "
+.ti -1c
+.RI "const char * \fBm_currentGroupClass\fP"
+.br
+.RI "Pointer to name of current Cast/Group Class\&. "
+.ti -1c
+.RI "const char * \fBm_currentProperty\fP"
+.br
+.RI "Pointer to the name of the current Property\&. "
+.ti -1c
+.RI "\fBMleDppTblMgr\fP * \fBm_table\fP"
+.br
+.RI "The table manager for generated output\&. "
+.ti -1c
+.RI "MleDwpMediaRef ** \fBm_references\fP"
+.br
+.RI "Pointer to an array of Media References\&. "
+.ti -1c
+.RI "int \fBm_numReferences\fP"
+.br
+.RI "The number of Media References in the array\&. "
+.ti -1c
+.RI "int \fBm_actorCount\fP"
+.br
+.ti -1c
+.RI "int \fBm_actorCountCumulative\fP"
+.br
+.ti -1c
+.RI "FILE * \fBm_actorid\fP"
+.br
+.RI "File pointer to an Actor Chunk File\&. "
+.ti -1c
+.RI "FILE * \fBm_groupid\fP"
+.br
+.RI "File pointer to a Group Chunk File\&. "
+.ti -1c
+.RI "char \fBm_language\fP"
+.br
+.RI "The generation language for the actor/group id files\&. "
+.ti -1c
+.RI "char * \fBm_package\fP"
+.br
+.RI "The package information for the generated code\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This class is a Digital Workprint output item for generating Digital Playprint elements for an Actor's Group Context\&. 
+
+This class is a generalized output object that is intended to abstract away the actual output type - file, stream, memory buffer, etc\&. 
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleDppActorGroupOutput::MleDppActorGroupOutput (MleDwpItem * root, char isFixed, char isLittle, char language, char * package)"
+
+.SS "virtual MleDppActorGroupOutput::~MleDppActorGroupOutput ()\fR [virtual]\fP"
+
+.PP
+The destructor\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "int MleDppActorGroupOutput::closeFile (void)"
+
+.PP
+Close output sink for Digital Playprint\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Zero is returned if some content was written to a file\&. 
+.RE
+.PP
+
+.SS "int MleDppActorGroupOutput::closeForumChunkFile (void)"
+
+.SS "int MleDppActorGroupOutput::closeSetChunkFile (void)"
+
+.SS "static MlePath * MleDppActorGroupOutput::getOutputDirectory ()\fR [static]\fP"
+
+.PP
+Get the path for the generated output\&. 
+.PP
+\fBReturns\fP
+.RS 4
+A path object is returned from which the platform specific representation of the path can be obtained\&. 
+.RE
+.PP
+
+.SS "MlScalarType MleDppActorGroupOutput::getScalarFormat (void)\fR [inline]\fP"
+
+.PP
+Get the data type for floating-point arithmatic\&. 
+.SS "MlBoolean MleDppActorGroupOutput::init (char * tags, char * actorIDfilename, char * groupIDfilename)"
+
+.PP
+Initialize the class\&. 
+.SS "int MleDppActorGroupOutput::openFile (const char * filename)"
+
+.PP
+Set output sink for Digital Playprint\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIfilename\fP The name of the Digital Playprint\&. 
+.RE
+.PP
+
+.SS "int MleDppActorGroupOutput::openForumChunkFile (const char * filename)"
+
+.SS "int MleDppActorGroupOutput::openSetChunkFile (const char * filename)"
+
+.SS "void MleDppActorGroupOutput::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void MleDppActorGroupOutput::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleDppActorGroupOutput::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * MleDppActorGroupOutput::operator new[] (size_t tSize)"
+
+.PP
+Override operator new array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void MleDppActorGroupOutput::setFilePointer (FILE * ufp)"
+
+.SS "static void MleDppActorGroupOutput::setOutputDirectory (const char * path)\fR [static]\fP"
+
+.PP
+Set the path for the generated output\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIpath\fP A character array identifying the output directory for the generated assets\&. This path is platform specific\&. 
+.RE
+.PP
+
+.SS "void MleDppActorGroupOutput::setScalarFormat (MlScalarType fmt = \fRML_SCALAR_FIXED_16_16\fP)\fR [inline]\fP"
+
+.PP
+Set the type of output we desire for floating-point arithmetic\&. 
+.SS "static void MleDppActorGroupOutput::setVerbosity (MlBoolean verbose)\fR [static]\fP"
+
+.PP
+Set the verbosity level\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIverbose\fP Set to \fBtrue\fP if the ouput is to be verbose\&. Otherwise, set to \fBfalse\fP\&. 
+.RE
+.PP
+
+.SS "int MleDppActorGroupOutput::writeArrayOffsetLength (int byteLength, int numElements)"
+
+.SS "int MleDppActorGroupOutput::writeChar (char c)"
+
+.SS "int MleDppActorGroupOutput::writeChunkFileMarker (void)"
+
+.SS "int MleDppActorGroupOutput::writeFloat (float f)"
+
+.SS "int MleDppActorGroupOutput::writeIndex (long index)"
+
+.SS "int MleDppActorGroupOutput::writeInt (int d)"
+
+.SS "int MleDppActorGroupOutput::writeOffset ()"
+
+.SS "int MleDppActorGroupOutput::writeOffsetLength (int byteLength)"
+
+.SS "int MleDppActorGroupOutput::writeOpcode (unsigned char opcode)"
+
+.SS "int MleDppActorGroupOutput::writeScalar (float f)"
+
+.SS "int MleDppActorGroupOutput::writeString (const char * s)"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "int MleDppActorGroupOutput::m_actorCount"
+
+.SS "int MleDppActorGroupOutput::m_actorCountCumulative"
+
+.SS "FILE* MleDppActorGroupOutput::m_actorid"
+
+.PP
+File pointer to an Actor Chunk File\&. 
+.SS "const char* MleDppActorGroupOutput::m_currentActorClass"
+
+.PP
+Pointer to name of current Actor Class\&. 
+.SS "const char* MleDppActorGroupOutput::m_currentGroupClass"
+
+.PP
+Pointer to name of current Cast/Group Class\&. 
+.SS "const char* MleDppActorGroupOutput::m_currentProperty"
+
+.PP
+Pointer to the name of the current Property\&. 
+.SS "const char* MleDppActorGroupOutput::m_currentSetClass"
+
+.PP
+Pointer to name of current Set/Forum Class\&. 
+.SS "FILE* MleDppActorGroupOutput::m_groupid"
+
+.PP
+File pointer to a Group Chunk File\&. 
+.SS "char MleDppActorGroupOutput::m_language"
+
+.PP
+The generation language for the actor/group id files\&. 
+.SS "int MleDppActorGroupOutput::m_numReferences"
+
+.PP
+The number of Media References in the array\&. 
+.SS "char* MleDppActorGroupOutput::m_package"
+
+.PP
+The package information for the generated code\&. 
+.SS "MleDwpMediaRef** MleDppActorGroupOutput::m_references"
+
+.PP
+Pointer to an array of Media References\&. 
+.SS "\fBMleDppTblMgr\fP* MleDppActorGroupOutput::m_table"
+
+.PP
+The table manager for generated output\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

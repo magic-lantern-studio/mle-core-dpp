@@ -1,0 +1,126 @@
+.TH "MleDppGenMakefile" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDppGenMakefile \- This class is used to generate Makefiles for Magic Lantern titles\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <DppGenMakefile\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleDppGenMakefile\fP (char *filename)"
+.br
+.ti -1c
+.RI "virtual \fB~MleDppGenMakefile\fP (void)"
+.br
+.ti -1c
+.RI "MlBoolean \fBisError\fP ()"
+.br
+.ti -1c
+.RI "MleDwpItem * \fBgetRoot\fP (void)"
+.br
+.ti -1c
+.RI "int \fBgetErrorCount\fP (void)"
+.br
+.RI "Get the number of errors found while reading the Digital Workprint\&. "
+.ti -1c
+.RI "MlBoolean \fBgenerateMakefile\fP (void)"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This class is used to generate Makefiles for Magic Lantern titles\&. 
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleDppGenMakefile::MleDppGenMakefile (char * filename)"
+
+.SS "virtual MleDppGenMakefile::~MleDppGenMakefile (void)\fR [virtual]\fP"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "MlBoolean MleDppGenMakefile::generateMakefile (void)"
+
+.SS "int MleDppGenMakefile::getErrorCount (void)"
+
+.PP
+Get the number of errors found while reading the Digital Workprint\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The number of errors is returned\&. Zero means the DWP was read without a problem\&. 
+.RE
+.PP
+
+.SS "MleDwpItem * MleDppGenMakefile::getRoot (void)\fR [inline]\fP"
+
+.SS "MlBoolean MleDppGenMakefile::isError ()\fR [inline]\fP"
+
+.SS "void MleDppGenMakefile::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void MleDppGenMakefile::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleDppGenMakefile::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * MleDppGenMakefile::operator new[] (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

@@ -1,0 +1,109 @@
+.TH "mle/agopcode.h" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+mle/agopcode.h \- This file defines the Actor Group Operation Codes used by the Magic Lantern Digital Playprint Library API\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.SS "Macros"
+
+.in +1c
+.ti -1c
+.RI "#define \fBvalueBits\fP   7"
+.br
+.ti -1c
+.RI "#define \fBvalueMask\fP   ((1 << (\fBvalueBits\fP)) \- 1)"
+.br
+.ti -1c
+.RI "#define \fBMLE_DPP_CHUNKFILE_MARKER_SIZE\fP   4"
+.br
+.ti -1c
+.RI "#define \fBMLE_DPP_CHUNKFILE_MARKER_BE\fP   'MLBE'"
+.br
+.ti -1c
+.RI "#define \fBMLE_DPP_CHUNKFILE_MARKER_LE\fP   'MLLE'"
+.br
+.ti -1c
+.RI "#define \fBMLE_DPP_CHUNKFILE_HEADER_SIZE\fP   8"
+.br
+.in -1c
+.SS "Enumerations"
+
+.in +1c
+.ti -1c
+.RI "enum { \fBbeginActorSetOpcode\fP = 0x80, \fBcreateActorOpcode\fP = 0x81, \fBsetForumOpcode\fP = 0x82, \fBsetSetOpcode\fP = 0x82, \fBbindDelegateOpcode\fP = 0x83, \fBbindRoleOpcode\fP = 0x83, \fBparentDelegateOpcode\fP = 0x84, \fBparentRoleOpcode\fP = 0x84, \fBchildDelegateOpcode\fP = 0x85, \fBchildRoleOpcode\fP = 0x85, \fBsetPropertyOffsetOpcode\fP = 0x86, \fBsetPropertyLengthOpcode\fP = 0x87, \fBcopyPropertyOpcode\fP = 0x88, \fBcopyMediaRefOpcode\fP = 0x89, \fBendActorGroupOpcode\fP = 0x8a, \fBcopyDynamicPropertyOpcode\fP = 0x8b, \fBcopyArrayPropertyOpcode\fP = 0x8c, \fBcreateForumOpcode\fP = 0x8d, \fBcreateSetOpcode\fP = 0x8d, \fBendForumOpcode\fP = 0x8e, \fBendSetOpcode\fP = 0x8e }"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+This file defines the Actor Group Operation Codes used by the Magic Lantern Digital Playprint Library API\&. 
+
+
+.SH "Macro Definition Documentation"
+.PP 
+.SS "#define MLE_DPP_CHUNKFILE_HEADER_SIZE   8"
+
+.SS "#define MLE_DPP_CHUNKFILE_MARKER_BE   'MLBE'"
+
+.SS "#define MLE_DPP_CHUNKFILE_MARKER_LE   'MLLE'"
+
+.SS "#define MLE_DPP_CHUNKFILE_MARKER_SIZE   4"
+
+.SS "#define valueBits   7"
+
+.SS "#define valueMask   ((1 << (\fBvalueBits\fP)) \- 1)"
+
+.SH "Enumeration Type Documentation"
+.PP 
+.SS "anonymous enum"
+
+.PP
+\fBEnumerator\fP
+.in +1c
+.TP
+\fB\fIbeginActorSetOpcode \fP\fP
+.TP
+\fB\fIcreateActorOpcode \fP\fP
+.TP
+\fB\fIsetForumOpcode \fP\fP
+.TP
+\fB\fIsetSetOpcode \fP\fP
+.TP
+\fB\fIbindDelegateOpcode \fP\fP
+.TP
+\fB\fIbindRoleOpcode \fP\fP
+.TP
+\fB\fIparentDelegateOpcode \fP\fP
+.TP
+\fB\fIparentRoleOpcode \fP\fP
+.TP
+\fB\fIchildDelegateOpcode \fP\fP
+.TP
+\fB\fIchildRoleOpcode \fP\fP
+.TP
+\fB\fIsetPropertyOffsetOpcode \fP\fP
+.TP
+\fB\fIsetPropertyLengthOpcode \fP\fP
+.TP
+\fB\fIcopyPropertyOpcode \fP\fP
+.TP
+\fB\fIcopyMediaRefOpcode \fP\fP
+.TP
+\fB\fIendActorGroupOpcode \fP\fP
+.TP
+\fB\fIcopyDynamicPropertyOpcode \fP\fP
+.TP
+\fB\fIcopyArrayPropertyOpcode \fP\fP
+.TP
+\fB\fIcreateForumOpcode \fP\fP
+.TP
+\fB\fIcreateSetOpcode \fP\fP
+.TP
+\fB\fIendForumOpcode \fP\fP
+.TP
+\fB\fIendSetOpcode \fP\fP
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

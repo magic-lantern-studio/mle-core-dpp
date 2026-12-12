@@ -1,0 +1,136 @@
+.TH "MleDppGenAnt" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDppGenAnt \- This class is used to generate Apache Ant build files for Magic Lantern titles written in Java\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <DppGenAnt\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBMleDppGenAnt\fP (char *filename)"
+.br
+.ti -1c
+.RI "virtual \fB~MleDppGenAnt\fP (void)"
+.br
+.ti -1c
+.RI "MlBoolean \fBisError\fP ()"
+.br
+.ti -1c
+.RI "MleDwpItem * \fBgetRoot\fP (void)"
+.br
+.ti -1c
+.RI "int \fBgetErrorCount\fP (void)"
+.br
+.RI "Get the number of errors found while reading the Digital Workprint\&. "
+.ti -1c
+.RI "MlBoolean \fBgenerateBuildFile\fP (void)"
+.br
+.RI "Write the Ant build file, build\&.target\&.xml, of the title\&. "
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This class is used to generate Apache Ant build files for Magic Lantern titles written in Java\&. 
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "MleDppGenAnt::MleDppGenAnt (char * filename)"
+
+.SS "virtual MleDppGenAnt::~MleDppGenAnt (void)\fR [virtual]\fP"
+
+.SH "Member Function Documentation"
+.PP 
+.SS "MlBoolean MleDppGenAnt::generateBuildFile (void)"
+
+.PP
+Write the Ant build file, build\&.target\&.xml, of the title\&. 
+.PP
+\fBReturns\fP
+.RS 4
+FALSE is returned if the template cannot be read or the file cannot be written\&. 
+.RE
+.PP
+
+.SS "int MleDppGenAnt::getErrorCount (void)"
+
+.PP
+Get the number of errors found while reading the Digital Workprint\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The number of errors is returned\&. Zero means the DWP was read without a problem\&. 
+.RE
+.PP
+
+.SS "MleDwpItem * MleDppGenAnt::getRoot (void)\fR [inline]\fP"
+
+.SS "MlBoolean MleDppGenAnt::isError ()\fR [inline]\fP"
+
+.SS "void MleDppGenAnt::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void MleDppGenAnt::operator delete[] (void * p)"
+
+.PP
+Override operator delete array\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleDppGenAnt::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * MleDppGenAnt::operator new[] (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.

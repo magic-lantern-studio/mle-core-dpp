@@ -1,0 +1,168 @@
+.TH "MleDppIntArray" 3 "Version 1.0.0" "mle-core-dpp" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+MleDppIntArray \- This is the datatype object for an array of ints\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <DppIntArray\&.h>\fP
+.PP
+Inherits \fBMleDppArray\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "virtual int \fBreadElement\fP (MleDwpInput *in, void *data) const"
+.br
+.ti -1c
+.RI "virtual int \fBwriteElement\fP (MleDwpOutput *out, void *data) const"
+.br
+.ti -1c
+.RI "virtual int \fBwriteElement\fP (\fBMleDppActorGroupOutput\fP *out, void *data) const"
+.br
+.ti -1c
+.RI "virtual int \fBgetElementSize\fP (void) const"
+.br
+.ti -1c
+.RI "virtual void \fBsetElement\fP (MleDwpDataUnion *data, void *src) const"
+.br
+.ti -1c
+.RI "virtual void \fBgetElement\fP (MleDwpDataUnion *data, void *dst) const"
+.br
+.ti -1c
+.RI "virtual void \fBset\fP (MleDwpDataUnion *data, void *src) const"
+.br
+.ti -1c
+.RI "virtual void \fBget\fP (MleDwpDataUnion *data, void *dst) const"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.in -1c
+
+Public Member Functions inherited from \fBMleDppArray\fP
+.in +1c
+.ti -1c
+.RI "virtual int \fBwrite\fP (\fBMleDppActorGroupOutput\fP *out, MleDwpDataUnion *data) const"
+.br
+.ti -1c
+.RI "void * \fBoperator new\fP (size_t tSize)"
+.br
+.RI "Override operator new\&. "
+.ti -1c
+.RI "void * \fBoperator new[]\fP (size_t tSize)"
+.br
+.RI "Override operator new array\&. "
+.ti -1c
+.RI "void \fBoperator delete\fP (void *p)"
+.br
+.RI "Override operator delete\&. "
+.ti -1c
+.RI "void \fBoperator delete[]\fP (void *p)"
+.br
+.RI "Override operator delete array\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+This is the datatype object for an array of ints\&. 
+
+BUGS Values and commas separating values in the workprint must be delimited by white space to be read property\&. That is, 
+.PP
+.nf
+3,4,9            will be read incorrectly
+3 , 4 , 9        will be read correctly
+
+.fi
+.PP
+ Arrays written by this datatype are output so they can be read properly\&.
+.PP
+\fBSee also\fP
+.RS 4
+MleDwpDatatype, \fBMleDppArray\fP 
+.RE
+.PP
+
+.SH "Member Function Documentation"
+.PP 
+.SS "virtual void MleDppIntArray::get (MleDwpDataUnion * data, void * dst) const\fR [virtual]\fP"
+
+.SS "virtual void MleDppIntArray::getElement (MleDwpDataUnion * data, void * dst) const\fR [virtual]\fP"
+
+.SS "virtual int MleDppIntArray::getElementSize (void) const\fR [virtual]\fP"
+
+.SS "void MleDppIntArray::operator delete (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void MleDppIntArray::operator delete[] (void * p)"
+
+.PP
+Override operator delete\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIp\fP A pointer to the memory to delete\&. 
+.RE
+.PP
+
+.SS "void * MleDppIntArray::operator new (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "void * MleDppIntArray::operator new[] (size_t tSize)"
+
+.PP
+Override operator new\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItSize\fP The size, in bytes, to allocate\&. 
+.RE
+.PP
+
+.SS "virtual int MleDppIntArray::readElement (MleDwpInput * in, void * data) const\fR [virtual]\fP"
+
+.SS "virtual void MleDppIntArray::set (MleDwpDataUnion * data, void * src) const\fR [virtual]\fP"
+
+.SS "virtual void MleDppIntArray::setElement (MleDwpDataUnion * data, void * src) const\fR [virtual]\fP"
+
+.SS "virtual int MleDppIntArray::writeElement (\fBMleDppActorGroupOutput\fP * out, void * data) const\fR [virtual]\fP"
+
+.PP
+Implements \fBMleDppArray\fP\&.
+.SS "virtual int MleDppIntArray::writeElement (MleDwpOutput * out, void * data) const\fR [virtual]\fP"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for mle-core-dpp from the source code\&.
