@@ -112,7 +112,7 @@ target_compile_options(dppgenShared
 
 target_compile_definitions(dppgenShared
     PRIVATE
-      $<$<CONFIG:Debug>: MLE_NOT_UTIL_DLL MLE_NOT_MATH_DLL MLE_NOT_DWP_DLL DEBUG DEBUG>
+      $<$<CONFIG:Debug>: MLE_NOT_UTIL_DLL MLE_NOT_MATH_DLL MLE_NOT_DWP_DLL MLE_DEBUG DEBUG>
       $<$<CONFIG:Release>: MLE_NOT_UTIL_DLL MLE_NOT_MATH_DLL MLE_NOT_DWP_DLL>)
 
 # Specify the static library properties
@@ -127,7 +127,7 @@ target_compile_options(dppgenStatic
 
 target_compile_definitions(dppgenStatic
     PRIVATE
-      $<$<CONFIG:Debug>: MLE_MLE_DEBUG>
+      $<$<CONFIG:Debug>: MLE_DEBUG>
       $<$<CONFIG:Release>:>)
 
 # Install the libraries
