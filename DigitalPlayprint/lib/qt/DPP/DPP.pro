@@ -3,6 +3,14 @@ QT -= gui
 TEMPLATE = lib
 DEFINES += DPP_LIBRARY
 
+# The Debug library is named libdppd, so that both can be installed.
+TARGET = dpp
+CONFIG(debug, debug|release) {
+    TARGET = dppd
+    DEFINES += MLE_DEBUG DEBUG
+}
+VERSION = 1.0.0
+
 CONFIG += c++11
 
 # The following define makes your compiler emit warnings if you use
@@ -11,9 +19,14 @@ CONFIG += c++11
 # deprecated API in order to know how to port your code away from it.
 DEFINES += QT_DEPRECATED_WARNINGS
 
-DEFINES += MLE_NOT_DLL DEBUG
+DEFINES += MLE_NOT_UTIL_DLL MLE_NOT_MATH_DLL MLE_NOT_DWP_DLL MLE_NOT_DPP_DLL
 
-INCLUDEPATH += $$PWD/../../common/include $$PWD/../../linux/include /opt/MagicLantern/include
+# MLE_ROOT, /opt/MagicLantern if not set, has the other libraries and takes
+# the install.
+MLE_ROOT = $$(MLE_ROOT)
+isEmpty(MLE_ROOT): MLE_ROOT = /opt/MagicLantern
+
+INCLUDEPATH += $$PWD/../../common/include $$PWD/../../linux/include $$MLE_ROOT/include
 
 # You can make your code fail to compile if it uses deprecated APIs.
 # In order to do so, uncomment the following line.
@@ -99,15 +112,22 @@ HEADERS += \
     $$PWD/../../common/include/mle/DppVoidStarType.h \
     $$PWD/../../common/include/mle/agopcode.h
 
+# As in the CMake build, the library records no dependency on the other Magic
+# Lantern libraries: a program links with all that it needs.
+# Make the static library too, from the objects of the shared one.
 unix {
-    LIBS += -L/opt/MagicLantern/lib -lDWP -lmlmath -lmlutil
+    STATIC_LIB = lib$${TARGET}.a
+    QMAKE_POST_LINK = $(DEL_FILE) $$STATIC_LIB && $(AR) $$STATIC_LIB $(OBJECTS)
+    QMAKE_CLEAN += $$STATIC_LIB
 }
 
-# Default rules for deployment.
+# Default rules for deployment, into MLE_ROOT.
 unix {
-    target.path = /opt/MagicLantern/lib
-    headers.path = /opt/MagicLantern/include/mle
+    target.path = $$MLE_ROOT/lib
+    staticlib.path = $$MLE_ROOT/lib
+    staticlib.files = $$OUT_PWD/$$STATIC_LIB
+    staticlib.CONFIG += no_check_exist
+    headers.path = $$MLE_ROOT/include/mle
     headers.files = $$HEADERS
-    INSTALLS += target headers
+    INSTALLS += target staticlib headers
 }
-!isEmpty(target.path): INSTALLS += target
