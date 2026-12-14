@@ -155,6 +155,12 @@ add_library(
       ../common/include/mle/ppinput.h
       ../common/include/mle/pp.h
       ../common/include/mle/chunk.h
+      ../common/include/mle/agchk.h
+      ../common/include/mle/chkfile.h
+      ../common/include/mle/chktable.h
+      ../common/include/mle/mrefchk.h
+      ../common/include/mle/ppoutput.h
+      ../common/include/mle/scenechk.h
      DESTINATION
       include/mle
   )
