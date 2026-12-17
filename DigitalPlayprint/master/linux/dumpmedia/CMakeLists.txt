@@ -58,8 +58,14 @@ include(FindMLUTIL)
 find_package(MLUTIL REQUIRED)
 include(FindMLMATH)
 find_package(MLMATH REQUIRED)
-include(FindDPPGEN)
-find_package(DPPGEN REQUIRED)
+# When built as part of the mastering project, libDPPGen is built in this
+# same project; otherwise (standalone) it must be installed in MLE_ROOT.
+if(TARGET dppgenShared)
+  set(DPPGEN_LIBRARIES dppgenShared)
+else()
+  include(FindDPPGEN)
+  find_package(DPPGEN REQUIRED)
+endif()
 include(FindDWP)
 find_package(DWP REQUIRED)
 find_package(PkgConfig REQUIRED)
@@ -103,7 +109,7 @@ target_compile_definitions(dumpmedia
 
 # Link the static libraries, as the autotools build (Makefile.am) does.
 set(dumpmedia_LIBRARIES
-  debug $ENV{MLE_ROOT}/lib/libDPPGend.a optimized $ENV{MLE_ROOT}/lib/libDPPGen.a
+  ${DPPGEN_LIBRARIES}
   debug $ENV{MLE_ROOT}/lib/libdppd.a optimized $ENV{MLE_ROOT}/lib/libdpp.a
   debug $ENV{MLE_ROOT}/lib/libdwpd.a optimized $ENV{MLE_ROOT}/lib/libdwp.a
   debug $ENV{MLE_ROOT}/lib/libplayprintd.a optimized $ENV{MLE_ROOT}/lib/libplayprint.a
