@@ -27,9 +27,6 @@ ctest --test-dir build/libDPP-test -C Debug --output-on-failure
 
 Use `Release` in place of `Debug` to test the Release libraries.
 
-* The build folder must be on the same drive as the sources. `libdwp` does not
-  open a path such as `C:\dir\file.dwp`, so the tests give it paths without the
-  drive letter.
 * Some tests are skipped: those that need `make`, Ant, `javac` or a directory
   that cannot be written.
 * Windows has no `fork()`. Code that a test expects may crash or hang runs in a

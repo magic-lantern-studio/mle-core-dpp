@@ -54,22 +54,9 @@ FetchContent_MakeAvailable(googletest)
 set(TEST_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../linux/libDPP-test)
 cmake_path(NORMAL_PATH TEST_DIR)
 
-# libdwp only treats a path that starts with "/" as absolute, so the tests are
-# given their directories without the drive letter. The build tree therefore
-# has to be on the same drive as the sources.
-string(REGEX REPLACE "^[A-Za-z]:" "" TEST_DIR_NO_DRIVE "${TEST_DIR}")
-string(SUBSTRING "${TEST_DIR}" 0 2 source_drive)
-string(SUBSTRING "${CMAKE_CURRENT_BINARY_DIR}" 0 2 build_drive)
-string(TOLOWER "${source_drive}" source_drive)
-string(TOLOWER "${build_drive}" build_drive)
-if (NOT source_drive STREQUAL build_drive)
-  message(FATAL_ERROR "The build folder must be on the same drive as the sources.")
-endif()
-
 # The files that the tests write go in the build tree.
 set(TMP_DIR ${CMAKE_CURRENT_BINARY_DIR}/tmp)
 file(MAKE_DIRECTORY ${TMP_DIR})
-string(REGEX REPLACE "^[A-Za-z]:" "" TMP_DIR_NO_DRIVE "${TMP_DIR}")
 
 # MLE_DEBUG must match the library build because it changes the layout of some
 # of its classes.
@@ -117,9 +104,9 @@ add_executable(exampleProgram
   ${TEST_DIR}/libdpptest/testTools.cxx
   compat/testSupportWin32.cxx)
 target_compile_definitions(exampleProgram PRIVATE
-  DPPTEST_WORKPRINT_DIR="${TEST_DIR_NO_DRIVE}/workprints"
-  DPPTEST_GOLDEN_DIR="${TEST_DIR_NO_DRIVE}/golden"
-  DPPTEST_TMP_DIR="${TMP_DIR_NO_DRIVE}")
+  DPPTEST_WORKPRINT_DIR="${TEST_DIR}/workprints"
+  DPPTEST_GOLDEN_DIR="${TEST_DIR}/golden"
+  DPPTEST_TMP_DIR="${TMP_DIR}")
 target_compile_options(exampleProgram PRIVATE /bigobj
   "/FI${CMAKE_CURRENT_SOURCE_DIR}/compat/unistd.h")
 target_link_libraries(exampleProgram ${MLE_LIBRARIES} psapi GTest::gtest)
