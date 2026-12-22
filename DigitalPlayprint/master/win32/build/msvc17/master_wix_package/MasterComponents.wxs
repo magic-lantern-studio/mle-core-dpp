@@ -22,6 +22,9 @@
 			<Component Id="dumpscene_tool_loc" Directory="BIN64">
 				<File Id="dumpscene_tool" Source="$(var.dumpscene.TargetPath)"/>
 			</Component>
+			<Component Id="genant_tool_loc" Directory="BIN64">
+				<File Id="genant_tool" Source="$(var.genant.TargetPath)"/>
+			</Component>
 			<Component Id="gendpp_tool_loc" Directory="BIN64">
 				<File Id="gendpp_tool" Source="$(var.gendpp.TargetPath)"/>
 			</Component>
