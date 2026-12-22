@@ -40,6 +40,7 @@
 // A tool that did not do its job must not exit with 0, and must not leave files
 // that look as if it had.
 
+#include <filesystem>
 #include <dirent.h>
 #include <string.h>
 #include <unistd.h>
@@ -276,7 +277,7 @@ TEST_F(ToolsTest, ThePipelineMastersAPlayprintInEachByteOrder) {
     for (bool big : { true, false }) {
         SCOPED_TRACE(big ? "big endian" : "little endian");
         const std::string dir = scratchFile(big ? "b" : "l");
-        ASSERT_EQ(system(("mkdir " + dir).c_str()), 0);
+        ASSERT_TRUE(std::filesystem::create_directory(dir));
         std::string text;
         ASSERT_TRUE(readFile(workprintPath("HelloCube.dwp"), text));
         ASSERT_TRUE(writeFile(dir + "/HelloCube.dwp", text));
@@ -347,7 +348,7 @@ TEST_F(ToolsTest, ThePipelineMastersTheWorkprintWithGroupRefsAndTheOneWithMediaR
     for (const char *name : { "G1.chk", "G2.chk", "S1.chk", "S2.chk", "SetA.chk", "SetB.chk", "p.dpp" })
         EXPECT_EQ(access(scratchFile(name).c_str(), F_OK), 0) << name;
 
-    ASSERT_EQ(system(("mkdir " + scratchFile("media")).c_str()), 0);
+    ASSERT_TRUE(std::filesystem::create_directory(scratchFile("media")));
     ASSERT_TRUE(writeFile(scratchFile("media/m.dwp"), kMediaWorkprint));
     ASSERT_TRUE(master("m.dwp", true, scratchFile("media")));
     EXPECT_EQ(access(scratchFile("media/logo.chk").c_str(), F_OK), 0);
@@ -387,7 +388,7 @@ TEST_F(ToolsTest, TheDumpToolsWriteTheGoldenText) {
         const char *o = big ? "b" : "l";
         const std::string flag = std::string("-") + o;
         const std::string dir = scratchFile(o);
-        ASSERT_EQ(system(("mkdir " + dir).c_str()), 0);
+        ASSERT_TRUE(std::filesystem::create_directory(dir));
         std::string text;
         ASSERT_TRUE(readFile(workprintPath("HelloCube.dwp"), text));
         ASSERT_TRUE(writeFile(dir + "/HelloCube.dwp", text));
@@ -414,6 +415,10 @@ TEST_F(ToolsTest, TheDumpToolsWriteTheGoldenText) {
             EXPECT_EQ(r.status, 0) << r.output;
             std::string golden;
             ASSERT_TRUE(readFile(workprintPath((std::string("golden/tools/") + row.golden + "_" + o + ".txt").c_str()), golden));
+#ifdef _WIN32
+            // The media paths of a chunk file have the separator of the system.
+            std::replace(r.output.begin(), r.output.end(), '\\', '/');
+#endif
             EXPECT_EQ(maskDates(r.output), golden);
         }
     }

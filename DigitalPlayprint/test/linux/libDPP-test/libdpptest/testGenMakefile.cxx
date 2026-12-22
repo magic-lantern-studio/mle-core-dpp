@@ -76,7 +76,7 @@ TEST_F(GenMakefileTest, MakefileMastersAPlayprintInEachByteOrder) {
     std::string tool = toolPath("genmakefile");
     if (tool.empty())
         GTEST_SKIP() << "genmakefile is not installed (it is not in the default build)";
-    std::string root = tool.substr(0, tool.rfind("/bin/"));
+    std::string root = tool.substr(0, tool.rfind("/bin"));
     if (access((root + "/lib64/TitleMakefile.tmpl").c_str(), R_OK) != 0)
         GTEST_SKIP() << "the Makefile template is not installed";
     const std::string make = "/usr/bin/make";

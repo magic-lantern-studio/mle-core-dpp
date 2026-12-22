@@ -33,6 +33,7 @@
 
 
 
+#include <algorithm>
 #include <string.h>
 #include <unistd.h>
 #include <string>
@@ -635,7 +636,10 @@ TEST_F(DatatypesOfTheToolsTest, GengroupReadsEveryDatatype) {
     };
     std::string failed;
     for (auto &row : rows) {
-        std::string dwp = scratchFile(std::string(row.type) + ".dwp");
+        // A file name cannot have the '*' of void* on Windows.
+        std::string name = row.type;
+        std::replace(name.begin(), name.end(), '*', '_');
+        std::string dwp = scratchFile(name + ".dwp");
         std::string text = std::string("#DWP 1.0 ascii\n") +
             "( ActorDef A1 ( HeaderFile a.h ) ( PropertyDef p " + row.type + " ) )\n" +
             "( Scene S1 MleScene ( HeaderFile s.h ) ( Group G1 MleGroup ( HeaderFile g.h )\n" +

@@ -30,7 +30,7 @@
 // COPYRIGHT_END
 
 #define PY_SSIZE_T_CLEAN
-#include <Python.h>
+#include "dpppython.h"
 
 // Include system header files.
 #if defined(_WINDOWS)

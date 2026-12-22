@@ -38,6 +38,7 @@
 // runtime indexes them. Workprints are read from text, so each test says what
 // is in it.
 
+#include <filesystem>
 #include <string.h>
 #include <unistd.h>
 #include <string>
@@ -489,7 +490,7 @@ TEST_F(BadWorkprintTest, ToolsExitWithOneAndWriteNothing) {
     for (const BadWorkprint &bad : kBadWorkprints) {
         SCOPED_TRACE(bad.name);
         std::string dir = scratchFile(std::string("d") + std::to_string(&bad - kBadWorkprints));
-        ASSERT_EQ(system(("mkdir " + dir).c_str()), 0);
+        ASSERT_TRUE(std::filesystem::create_directory(dir));
         ASSERT_TRUE(writeFile(dir + "/w.dwp", bad.text));
         struct { const char *tool; std::vector<std::string> args; } runs[] = {
             { "gengroup", { "-b", "none", "w.dwp", "a.h", "g.h" } },
@@ -503,8 +504,10 @@ TEST_F(BadWorkprintTest, ToolsExitWithOneAndWriteNothing) {
             EXPECT_NE(r.output.find(bad.message), std::string::npos) << run.tool << ": " << r.output;
         }
         // Nothing was written: only the workprint is in the directory.
-        ToolResult listing = runTool("/bin/ls", { dir }, dir);
-        EXPECT_EQ(listing.output, "w.dwp\n") << "files were left behind";
+        std::string listing;
+        for (const auto &entry : std::filesystem::directory_iterator(dir))
+            listing += entry.path().filename().string() + "\n";
+        EXPECT_EQ(listing, "w.dwp\n") << "files were left behind";
     }
 }
 

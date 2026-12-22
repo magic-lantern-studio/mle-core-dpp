@@ -37,6 +37,7 @@
 // a chunk file that is not in the byte order of the playprint.
 
 // Include system header files.
+#include <filesystem>
 #include <string.h>
 
 // Include DPP test header files.
@@ -67,7 +68,7 @@ class ChunkMarkerTest : public ScratchFixture {
     // The tools' chunk files for a workprint, in a directory for each byte order.
     void runGenerators(bool big, std::string &dir) {
         dir = scratchFile(big ? "be" : "le");
-        ASSERT_EQ(system(("mkdir " + dir).c_str()), 0);
+        ASSERT_TRUE(std::filesystem::create_directory(dir));
         std::string workprint = workprintPath("dppImageTest/DppImageTest.dwp");
         ToolResult g = runTool("gengroup", { big ? "-b" : "-l", "none", workprint, "a.h", "g.h" }, dir);
         ASSERT_EQ(g.status, 0) << g.output;

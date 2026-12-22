@@ -48,7 +48,7 @@
 
 
 // Include Python header files.
-#include <Python.h>
+#include "dpppython.h"
 
 // Include system header files.
 #ifdef _WINDOWS
@@ -278,7 +278,7 @@ int main(int argc, char *argv[])
 #else
     if ((script = mlReadFile((char*)scriptFile->getPlatformPath(), TRUE, TRUE, 0, &scriptSize)) == NULL) {
         perror(state->m_scriptfile);
-        exit(2);
+        exit(1);
     }
 #endif /* 0 */
     if (scriptFile != NULL)

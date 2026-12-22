@@ -80,7 +80,7 @@ TEST_F(TitleAntTest, RendersABuildFileThatMastersWithTheJavaOptions) {
     std::string tool = toolPath("gengroup");
     if (tool.empty())
         GTEST_SKIP() << "the tools are not installed";
-    std::string templatePath = tool.substr(0, tool.rfind("/bin/")) + "/lib64/TitleAnt.tmpl";
+    std::string templatePath = tool.substr(0, tool.rfind("/bin")) + "/lib64/TitleAnt.tmpl";
     if (access(templatePath.c_str(), R_OK) != 0)
         GTEST_SKIP() << "the Ant template is not installed";
 
