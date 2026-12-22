@@ -158,14 +158,24 @@ TEST_F(ScratchTest, WritesAndReadsFiles) {
 /*** Helpers: running tools ***/
 
 TEST(RunToolTest, ReturnsStatusAndOutput) {
+#ifdef _WIN32
+    ToolResult r = runTool(getenv("ComSpec"), { "/d", "/c", "echo out& echo err>&2& exit 3" });
+#else
     ToolResult r = runTool("/bin/sh", { "-c", "echo out; echo err 1>&2; exit 3" });
+#endif
     EXPECT_EQ(r.status, 3);
     EXPECT_FALSE(r.timedOut);
     EXPECT_EQ(r.output, "out\nerr\n");
 }
 
 TEST(RunToolTest, StopsATool) {
+#ifdef _WIN32
+    // ping waits one second between the echoes.
+    std::string ping = std::string(getenv("SystemRoot")) + "/System32/ping.exe";
+    ToolResult r = runTool(ping, { "-n", "30", "127.0.0.1" }, "", 1);
+#else
     ToolResult r = runTool("/bin/sleep", { "30" }, "", 1);
+#endif
     EXPECT_TRUE(r.timedOut);
     EXPECT_EQ(r.signal, SIGKILL);
 }
@@ -177,9 +187,16 @@ TEST(RunToolTest, MissingTool) {
 }
 
 TEST_F(ScratchTest, RunsInTheDirectory) {
+#ifdef _WIN32
+    ASSERT_TRUE(writeFile(scratchFile("here.txt"), std::string("here\n")));
+    ToolResult r = runTool(getenv("ComSpec"), { "/d", "/c", "type here.txt" }, scratch());
+    EXPECT_EQ(r.status, 0);
+    EXPECT_EQ(r.output, "here\n");
+#else
     ToolResult r = runTool("/bin/pwd", {}, scratch());
     EXPECT_EQ(r.status, 0);
     EXPECT_EQ(r.output, scratch() + "\n");
+#endif
 }
 
 TEST(RunToolTest, DumpdppPrintsUsage) {

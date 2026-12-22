@@ -12,8 +12,12 @@ env:
 
 jobs:
   windows-build:
-    name: Windows Build
+    name: Windows Build (${{ matrix.configuration }})
     runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [ Debug, Release ]
 
     steps:
       - name: Checkout repository
@@ -39,26 +43,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir %MLE_ROOT%
-          gh run download --repo magic-lantern-studio/mle-core-dwp --name mle-core-dwp-windows-Release --dir %MLE_ROOT%
+          gh run download --repo magic-lantern-studio/mle-core-dwp --name mle-core-dwp-windows-${{ matrix.configuration }} --dir %MLE_ROOT%
           dir /s /b %MLE_ROOT%
       # Built in order: each solution installs into %MLE_ROOT% for the next.
       - name: Build libdpp with msbuild
         shell: cmd
         run: |
           cd DigitalPlayprint\lib\win32\build\msvc17
-          msbuild DppAccess.sln /p:Configuration=Release /p:Platform=x64
+          msbuild DppAccess.sln /p:Configuration=${{ matrix.configuration }} /p:Platform=x64
       - name: Build libplayprint with msbuild
         shell: cmd
         run: |
           cd DigitalPlayprint\runtime\win32\build\msvc17
-          msbuild DppRuntime.sln /p:Configuration=Release /p:Platform=x64
+          msbuild DppRuntime.sln /p:Configuration=${{ matrix.configuration }} /p:Platform=x64
       - name: Build mastering tools with msbuild
         shell: cmd
         run: |
           cd DigitalPlayprint\master\win32\build\msvc17
-          msbuild DPPMaster.sln /p:Configuration=Release /p:Platform=x64
+          msbuild DPPMaster.sln /p:Configuration=${{ matrix.configuration }} /p:Platform=x64
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mle-core-dpp-windows-Release
+          name: mle-core-dpp-windows-${{ matrix.configuration }}
           path: ${{ env.MLE_ROOT }}

@@ -32,17 +32,22 @@
 // COPYRIGHT_END
 
 // Include system header files.
+#include <stdlib.h>
+#include <string.h>
+// The paths, the scratch directory and the running of tools and child code are
+// for POSIX systems here. Windows has its own in
+// ../../../win32/libDPP-test/compat/testSupportWin32.cxx.
+#ifndef _WIN32
 #include <fcntl.h>
 #include <poll.h>
 #include <signal.h>
-#include <stdlib.h>
-#include <string.h>
 #include <sys/prctl.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#endif
 #include <filesystem>
 #include <fstream>
 #include <regex>
@@ -102,10 +107,12 @@ static std::string mleRoot() {
     return root != NULL && *root != '\0' ? root : "/opt/MagicLantern";
 }
 
+#ifndef _WIN32
 std::string toolPath(const char *name) {
     std::string path = mleRoot() + "/bin/" + name;
     return access(path.c_str(), X_OK) == 0 ? path : std::string();
 }
+#endif
 
 
 /*** Files ***/
@@ -134,12 +141,17 @@ bool readFile(const std::string &path, std::string &text) {
     if (! readFile(path, bytes))
         return false;
     text.assign(bytes.begin(), bytes.end());
+#ifdef _WIN32
+    // Text is written with CR LF line ends on Windows.
+    text.erase(std::remove(text.begin(), text.end(), '\r'), text.end());
+#endif
     return true;
 }
 
 
 /*** Scratch directory ***/
 
+#ifndef _WIN32
 void ScratchFixture::SetUp() {
     std::string pattern = (fs::temp_directory_path() / "dpptest-XXXXXX").string();
     std::vector<char> buffer(pattern.begin(), pattern.end());
@@ -147,8 +159,15 @@ void ScratchFixture::SetUp() {
     ASSERT_NE(mkdtemp(buffer.data()), nullptr) << "cannot create " << pattern;
     m_dir = buffer.data();
 }
+#endif
 
 void ScratchFixture::TearDown() {
+#ifdef _WIN32
+    // A child that runInChild() started uses the directory of its parent.
+    const char *child = getenv("DPPTEST_CHILD");
+    if (child != NULL && *child != '\0')
+        return;
+#endif
     // Only remove a directory that this fixture made.
     if (! m_dir.empty() && m_dir.find("dpptest-") != std::string::npos) {
         std::error_code ec;
@@ -164,6 +183,7 @@ std::string ScratchFixture::scratchFile(const std::string &name) const {
 
 /*** Running tools and code that may fail ***/
 
+#ifndef _WIN32
 ToolResult runTool(const std::string &tool,
                    const std::vector<std::string> &args,
                    const std::string &workDir,
@@ -293,6 +313,7 @@ ChildResult runInChild(const std::function<void()> &code, int timeoutSeconds) {
     }
     return result;
 }
+#endif
 
 
 /*** Comparing generated files ***/

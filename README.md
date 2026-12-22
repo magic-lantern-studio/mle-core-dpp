@@ -21,6 +21,11 @@ Actions CI for Visual Studio 2022
   <img src="https://github.com/magic-lantern-studio/mle-core-dpp/actions/workflows/continuous-integration-windows-msvc17.yml/badge.svg" alt="Continuous Integration Windows build">
 </a>
 
+Actions unit tests for Windows 11
+<a href="https://github.com/magic-lantern-studio/mle-core-dpp/actions/workflows/unit-tests-windows-11.yml">
+  <img src="https://github.com/magic-lantern-studio/mle-core-dpp/actions/workflows/unit-tests-windows-11.yml/badge.svg" alt="Unit Tests Windows 11">
+</a>
+
 # Documentation
 Documentation on the Magic Lantern Digital Playprint library and tools can be found at:
 
