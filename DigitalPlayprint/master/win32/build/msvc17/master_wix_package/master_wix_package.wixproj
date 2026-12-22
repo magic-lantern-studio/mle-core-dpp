@@ -8,6 +8,7 @@
     <ProjectReference Include="..\dumpgroup.vcxproj" />
     <ProjectReference Include="..\dumpmedia.vcxproj" />
     <ProjectReference Include="..\dumpscene.vcxproj" />
+    <ProjectReference Include="..\genant.vcxproj" />
     <ProjectReference Include="..\gendpp.vcxproj" />
     <ProjectReference Include="..\gengroup.vcxproj" />
     <ProjectReference Include="..\genmakefile.vcxproj" />
